@@ -1,0 +1,80 @@
+/* ---------- profils : bouton de l'en-tête, menu des personnes, fiche ---------- */
+#profil{padding:3px 12px;font-size:12.5px;color:var(--ink);max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#profil[aria-expanded=true]{border-color:var(--gold);color:var(--gold)}
+#profil:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.pmenu{position:fixed;z-index:45;width:340px;max-width:calc(100vw - 16px);max-height:calc(100vh - 90px);overflow-y:auto;padding:8px;border-radius:16px;
+  background:rgba(14,16,38,.98);border:1px solid var(--gold2);box-shadow:0 18px 48px rgba(0,0,0,.65);animation:glisse .25s both;scrollbar-width:thin;scrollbar-color:var(--gold2) transparent}
+.ptitre{font-family:var(--titre);font-size:11px;letter-spacing:.22em;color:var(--gold);padding:6px 10px 4px}
+.pitem{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:13.5px;color:var(--ink);transition:background .15s}
+.pitem:hover,.pitem:focus-visible{background:rgba(232,199,124,.12)}
+.pitem:focus-visible{outline:1px solid var(--gold)}
+.pitem:disabled{cursor:default;opacity:.55}
+.pitem.attente{opacity:1;background:rgba(232,199,124,.18)}
+.pitem b{display:block;font-weight:600}
+.pitem small{color:var(--ink2);font-size:12px}
+.pitem span>small{display:block}
+.pitem b+small{margin-top:1px}
+.pitem.actif b{color:var(--gold)}
+.pcoche{color:var(--gold);text-align:center;font-family:var(--sym)}
+.pitem.danger,.pitem.danger .pcoche{color:var(--evi)}
+.psep{height:1px;background:var(--line);margin:6px 4px}
+.pconfirme{margin:4px 2px;padding:10px 12px;border-radius:12px;background:rgba(255,95,114,.1);border:1px solid rgba(255,95,114,.4);font-size:13px}
+.pconfirme p{margin:0 0 10px}
+.pconfirme div{display:flex;gap:8px;justify-content:flex-end}
+.pattente{margin:8px 10px;color:var(--muted);font-size:13px}
+
+.pvoile{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(2,3,10,.78);backdrop-filter:blur(4px);animation:pfondu .2s both}
+@keyframes pfondu{from{opacity:0}}
+.pfiche{position:relative;width:min(640px,100%);max-height:calc(100vh - 32px);overflow-y:auto;padding:20px 22px 18px;border-radius:18px;
+  background:rgba(14,16,38,.97);border:1px solid var(--gold2);box-shadow:0 24px 60px rgba(0,0,0,.7);animation:glisse .3s both;scrollbar-width:thin;scrollbar-color:var(--gold2) transparent}
+.pfiche h2{font-family:var(--titre);font-size:14px;letter-spacing:.22em;color:var(--gold);margin:0 34px 4px 0;font-weight:600}
+.pfiche .pintro{margin:0 0 12px;font-family:var(--recit);font-style:italic;font-size:16px;color:var(--ink2);text-align:left}
+.pfermer{all:unset;position:absolute;top:12px;right:12px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:var(--ink2)}
+.pfermer:hover,.pfermer:focus-visible{background:rgba(255,255,255,.08);color:var(--ink)}
+.pfermer:focus-visible{outline:2px solid var(--gold)}
+.pligne{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px}
+.pchamp{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;color:var(--ink2);min-width:0}
+.pchamp>span,.pchamp>label:first-child{color:var(--ink);font-weight:600;font-size:13px}
+.pchamp small{font-weight:400;color:var(--muted)}
+.pfiche input[type=text],.pfiche input[type=date],.pfiche input[type=time]{width:100%;box-sizing:border-box;padding:8px 12px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:var(--ink);font:14px "Segoe UI",system-ui,sans-serif;outline:none;color-scheme:dark;transition:border-color .2s,opacity .2s}
+.pfiche input:focus{border-color:var(--gold)}
+.pfiche input:disabled{opacity:.4}
+.pfiche input::placeholder{color:var(--muted)}
+.pfiche input[type=radio],.pfiche input[type=checkbox]{accent-color:var(--gold);margin:0 6px 0 0;vertical-align:-2px}
+.pfiche input[type=radio]:focus-visible,.pfiche input[type=checkbox]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pgenre{display:flex;gap:22px;margin-top:12px;font-size:14px}
+.pgenre label,.pcase{cursor:pointer}
+.pcase{font-size:13px;color:var(--ink2);margin-top:4px;font-weight:400!important}
+.pfiche .paide{margin:6px 0 0;font-size:12.5px;color:var(--muted);line-height:1.4}
+.pfiche select{width:100%;box-sizing:border-box;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#10132c;color:var(--ink);
+  font:14px "Segoe UI",system-ui,sans-serif;outline:none;color-scheme:dark}
+.pfiche select:focus{border-color:var(--gold)}
+.pville{margin-top:14px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.plabel{font-family:var(--titre);font-size:12px;letter-spacing:.14em;color:var(--gold);font-weight:600}
+.pfiche .pchoix{margin:6px 0 8px;font-size:13px;color:var(--muted)}
+.pfiche .pchoix.ok{color:var(--fav)}
+.pfiche .pchoix.ko{color:var(--evi)}
+.precherche{display:flex;gap:8px}
+.precherche input{flex:1}
+.presultats{display:grid;gap:4px;margin-top:6px}
+.presultat{all:unset;box-sizing:border-box;padding:7px 10px;border-radius:9px;font-size:13px;color:var(--ink);cursor:pointer;background:rgba(255,255,255,.04);border:1px solid transparent;transition:background .15s,border-color .15s}
+.presultat:hover,.presultat:focus-visible{background:rgba(232,199,124,.12);border-color:var(--gold2)}
+.plien{all:unset;margin-top:8px;font-size:12.5px;color:var(--gold);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.plien:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:3px}
+.pmanuel{margin-top:4px}
+.pfiche .pcontrole{margin:10px 2px 0;font-size:13px;color:var(--ink);min-height:1em}
+.pfiche .pcontrole:empty{display:none}
+.pbouton{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:13px;transition:border-color .2s,background .2s}
+.pbouton:hover:not(:disabled){border-color:var(--gold);background:rgba(40,36,60,.8)}
+.pbouton:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pbouton:disabled{opacity:.6;cursor:default}
+.pbouton.principal{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:600}
+.pbouton.principal:hover:not(:disabled){background:#f3d894}
+.pbouton.danger{border-color:rgba(255,95,114,.6);color:#ffd0d6;background:rgba(255,95,114,.2)}
+.pbouton.danger:hover:not(:disabled){background:rgba(255,95,114,.35);border-color:var(--evi)}
+.pbas{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.pfiche .perreur,.pmenu .perreur{margin:12px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,95,114,.12);border:1px solid rgba(255,95,114,.45);font-size:13px;color:var(--ink)}
+.pfiche .perreur.petit{margin-top:8px;font-size:12.5px;padding:6px 10px}
+.pmenu .perreur{margin:6px 4px 4px}

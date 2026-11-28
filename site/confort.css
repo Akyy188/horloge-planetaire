@@ -1,0 +1,124 @@
+/* =====================================================================
+   CONFORT — lisibilité et interactions, chargé en dernier (24/11/2026).
+   Objectif : aucun texte sous 12 px, contrastes renforcés, défilement visible
+   et accessible partout, retours visuels clairs sur ce qui se clique.
+   ===================================================================== */
+
+/* ---------- couleurs : textes secondaires plus lisibles, cartes plus opaques sur la photo NASA ---------- */
+:root{--muted:#a7a3c4;--ink2:#cfcadc;--glass:rgba(12,14,34,.8);--line:rgba(232,199,124,.28)}
+.carte{background:linear-gradient(180deg,rgba(18,20,46,.84),rgba(10,12,30,.8))}
+::selection{background:rgba(232,199,124,.35);color:#fff}
+
+/* ---------- tailles minimales : 12 px pour les libellés, 12,5 px pour les notes ---------- */
+.carte h2{font-size:12.5px;letter-spacing:.18em}
+.carte h3{font-size:13.5px}
+.note{font-size:12.5px;line-height:1.5}
+.calc{font-size:13px!important}
+.etq{font-size:12px!important}
+.credit,.reperes{font-size:12px}
+.pied{font-size:12.5px}
+.badge{font-size:12.5px}
+.hinconnue .badge,.piliers .badge{font-size:12px}
+.croix .pose small,.trois .pose small{font-size:12px}
+.galerie .tnum{font-size:12px} .galerie .tnom{font-size:12px;line-height:1.15}
+.pilier{font-size:12px}
+.roue20 div{font-size:12.5px}
+.compte small,.cinq small,.decan>span:last-child>small,.sem7 small{font-size:12px}
+.douze div small{font-size:12px}
+.barque span{font-size:12px}
+.cycle div{font-size:12px}
+.futhark button{font-size:12.5px}
+.piliers small{font-size:12px} .piliers span{font-size:12.5px}
+.jours [data-j] small{font-size:12px}
+.decan>span:last-child>i{font-size:12.5px}
+.sem7 u{font-size:12.5px}
+.filrouge small{font-size:12.5px}
+.jcartes>div>small{font-size:12px;letter-spacing:.02em} .jcartes>div>b{font-size:12px}
+.ptitre{font-size:12px}
+.dzh em,.dznb small{font-size:12px}
+.tnom{font-size:max(12px,calc(var(--w,120px)*.098))}
+.tnum{font-size:max(12px,calc(var(--w,120px)*.13))}
+#bulle{font-size:13.5px;max-width:340px;line-height:1.45}
+ul.detail{font-size:14px}
+.usage{font-size:14.5px;line-height:1.5}
+.verdict span{font-size:15px}
+
+/* ---------- défilement : barres bien visibles et faciles à attraper ---------- */
+#pratique,aside,.pmenu,.pfiche{scrollbar-width:auto;scrollbar-color:rgba(232,199,124,.55) rgba(255,255,255,.04)}
+#pratique{scroll-padding-top:12px;outline:none}
+aside{padding-right:6px;outline:none}
+
+/* indices de défilement (confort.js) : « suite ↓ » quand il reste du contenu, « ↑ » pour remonter */
+.cf-indice{position:fixed;z-index:15;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--gold2);
+  background:rgba(14,16,38,.92);color:var(--gold);font:600 13px "Segoe UI",system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 8px 26px rgba(0,0,0,.55),0 0 18px rgba(232,199,124,.18);
+  cursor:pointer;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .25s,transform .25s,border-color .2s,background .2s}
+.cf-indice:not(.on){visibility:hidden;transition:opacity .25s,transform .25s,visibility 0s .25s}
+.cf-indice.on{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+.cf-indice:hover,.cf-indice:focus-visible{border-color:var(--gold);background:rgba(40,36,60,.95);outline:none}
+.cf-indice i{font-style:normal;font-size:16px;line-height:1}
+.cf-suite i{animation:cf-rebond 1.6s ease-in-out infinite}
+@keyframes cf-rebond{50%{transform:translateY(3px)}}
+.cf-haut{width:42px;height:42px;padding:0;justify-content:center;border-radius:50%}
+.cf-fondu{position:fixed;z-index:14;height:46px;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:linear-gradient(180deg,transparent,rgba(4,5,13,.78))}
+.cf-fondu.on{opacity:1}
+
+/* ---------- tout ce qui se clique le montre ---------- */
+.synth,.liste button,[data-aller],[data-sem],[data-astre],.tastre,.pilule,.douze div,.roue20 div{transition:transform .18s ease,border-color .2s,box-shadow .25s,background .2s}
+.carte.synth:hover,.carte.synth:focus-visible{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 12px 30px -14px rgba(232,199,124,.55);outline:none}
+.carte.synth:hover h2 span{color:var(--gold)}
+ul.detail.bilan li:hover{background:rgba(232,199,124,.12)}
+button:focus-visible,[role=button]:focus-visible,[tabindex]:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.onglets button{position:relative}
+.onglets button:not(.actif):hover{color:var(--gold)}
+.onglets button.actif::after{content:"";position:absolute;left:22%;right:22%;bottom:-5px;height:2px;border-radius:2px;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+
+/* ---------- apparition des cartes, en cascade, à l'ouverture d'un onglet ---------- */
+#pratique:not(.calme) .pgrille>*{animation:cf-monte .42s cubic-bezier(.2,.8,.2,1) backwards}      /* backwards : le survol peut ensuite soulever la carte */
+#pratique:not(.calme) .pgrille>*:nth-child(2){animation-delay:.04s}
+#pratique:not(.calme) .pgrille>*:nth-child(3){animation-delay:.08s}
+#pratique:not(.calme) .pgrille>*:nth-child(4){animation-delay:.12s}
+#pratique:not(.calme) .pgrille>*:nth-child(5){animation-delay:.16s}
+#pratique:not(.calme) .pgrille>*:nth-child(6){animation-delay:.2s}
+#pratique:not(.calme) .pgrille>*:nth-child(n+7){animation-delay:.24s}
+@keyframes cf-monte{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---------- aide clavier ---------- */
+.cf-clavier{position:fixed;z-index:40;left:50%;bottom:24px;transform:translateX(-50%);padding:12px 18px;border-radius:14px;border:1px solid var(--gold2);
+  background:rgba(14,16,38,.96);box-shadow:0 14px 40px rgba(0,0,0,.6);font-size:13.5px;color:var(--ink);display:none;max-width:calc(100vw - 24px)}
+.cf-clavier.on{display:block;animation:cf-monte .25s both}
+.cf-clavier b{display:inline-block;min-width:26px;padding:1px 7px;margin:0 2px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--gold);text-align:center;font-weight:600}
+.cf-clavier p{margin:4px 0}
+
+@media (prefers-reduced-motion:reduce){.cf-indice,.cf-fondu{transition:none}}
+.dzelem small{font-size:12.5px}
+.pgrille.apercu .carte h2{font-size:13px}
+
+/* ---------- textes posés directement sur la photo du fond : une ombre pour rester lisibles ---------- */
+.lieu,.reperes,.credit,.legende,.pied,.curseur output,.marque{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.5)}
+.legende{font-size:13px}
+
+/* ---------- textes dans les dessins (roue, thème natal, arbre) : tailles en unités du dessin, relevées ---------- */
+#roue .h{font-size:16px}
+#roue .c-date{font-size:15px;letter-spacing:.06em}
+#roue .c-etat{font-size:16px}
+#roue .c-suite{font-size:15px}
+#roue .c-dieu{font-size:24px}
+body:not(.simple) #roue .h{font-size:19px}
+body:not(.simple) #roue .c-date{font-size:17px}
+body:not(.simple) #roue .c-etat{font-size:17px}
+body:not(.simple) #roue .c-suite{font-size:16px}
+body:not(.simple) #roue .c-dieu{font-size:26px}
+#arbre{max-height:calc(100vh - 170px);min-height:420px}
+.seph .sn{font-size:13.5px} .seph .st{font-size:12px} .pilier{font-size:13px}
+#carteCiel{max-height:calc(100vh - 200px);min-height:380px}
+.tnumero{font-size:14px} .tangleNom{font-size:15px} .tciel{font-size:16.5px}
+
+/* ---------- de la place en bas des zones qui défilent : les boutons ↓ ↑ ne cachent jamais la fin ---------- */
+#pratique{padding-bottom:64px}
+aside::after{content:"";flex:0 0 52px}
+
+/* ---------- divers ---------- */
+.jours [data-j]{width:84px}
+.jours [data-j] small{letter-spacing:.02em;white-space:nowrap}
+.pchamp small,.pfiche small{font-size:12px}

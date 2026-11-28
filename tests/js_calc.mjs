@@ -1,0 +1,10 @@
+import fs from 'fs'; import vm from 'vm';
+const g = globalThis;
+g.window = g; g.location = new URL('https://exemple.test/horloge/');
+const store = {}; g.localStorage = {getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }};
+for (const f of ['../vendor/astronomy.browser.min.js', '../src/serveur.js']) vm.runInThisContext(fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
+const cas = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const t0 = Date.now();
+const out = cas.map(c => { try { return HorlogeServeur.donneesJour(c.date, c.profil, c.fuseau || ''); } catch (e) { return {erreur: e.message}; } });
+console.error('JS : ' + ((Date.now() - t0) / cas.length).toFixed(0) + ' ms par jour');
+fs.writeFileSync(process.argv[3], JSON.stringify(out));

@@ -1,0 +1,32 @@
+/* Horloge planétaire — version téléphone : réglages pour l'iPhone (encoche, écran étroit, doigts). */
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-text-size-adjust:100%}
+#voyage.actif{border-color:var(--gold);color:var(--gold)}
+@media (max-width:700px){
+  header{gap:8px}
+  header .pilule{padding:8px 12px}
+  .nav .date{min-width:0;flex:1}
+  .nav{order:5;width:100%}
+  #defiler{display:none}
+}
+@media (max-width:1050px){
+  #app{grid-template-columns:minmax(0,1fr);padding:10px 12px}
+  .credit{white-space:normal}
+  header>div:first-child{min-width:0;flex:1 1 100%}
+  .onglets{flex-wrap:wrap}
+}
+@media (max-width:700px){
+  .jours{flex-wrap:wrap;min-width:0;max-width:100%}
+  .jours .puces{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+  .jours .puces::-webkit-scrollbar{display:none}
+  .jours .puces>*{flex:none}
+}
+@media (max-width:700px){
+  .pgrille,.pgrille.deux,.pgrille.trois{grid-template-columns:minmax(0,1fr)}
+  .pgrille>*,.colonne,.carte{min-width:0;max-width:100%}
+  .duo{flex-wrap:wrap}
+  .duo>*{min-width:0;max-width:100%}
+  .galerie{grid-template-columns:repeat(4,1fr)!important}
+  .soixante{grid-template-columns:repeat(6,1fr)} .futhark{grid-template-columns:repeat(4,1fr)}
+  .filrouge>div{grid-template-columns:96px minmax(0,1fr) 20px}
+}
+@media (max-width:700px){.cycle{grid-template-columns:repeat(5,minmax(0,1fr))}}

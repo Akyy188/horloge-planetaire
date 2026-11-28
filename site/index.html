@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Horloge planétaire</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Horloge">
+<meta name="theme-color" content="#070818">
+<script src="astronomy.js"></script>
+<script src="serveur.js"></script>
+<script src="importer.js"></script>
+<link rel="icon" href="icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- polices chargées sans bloquer l'affichage (si Internet est lent, la page s'ouvre quand même tout de suite) -->
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --bg:#04050d; --ink:#f1ead8; --ink2:#b9b4c6; --muted:#8683a0; --gold:#e8c77c; --gold2:#b88f3e;
+  --fav:#3fdc9f; --neu:#8f97c9; --evi:#ff5f72; --glass:rgba(12,14,34,.62); --line:rgba(232,199,124,.22);
+  --aura:rgba(50,70,190,.28);
+  --titre:"Cinzel","Trajan Pro","Palatino Linotype","Book Antiqua",Georgia,serif;
+  --recit:"Cormorant Garamond","Palatino Linotype","Book Antiqua",Georgia,serif;
+  --sym:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- décor ---------- */
+#nasa,#voile,#ciel,#aura,.nebuleuse{position:fixed;inset:0;pointer-events:none}
+#nasa{background-size:cover;background-position:center;opacity:0;transition:opacity 2.5s;filter:saturate(1.15) brightness(.75);transform:scale(1.08);animation:derive 90s ease-in-out infinite alternate}
+#nasa.on{opacity:.9}
+@keyframes derive{from{transform:scale(1.08) translate(-1%,-1%)}to{transform:scale(1.16) translate(1.5%,1%)}}
+#voile{background:radial-gradient(ellipse at 38% 50%,rgba(4,5,13,.3) 0,rgba(4,5,13,.5) 55%,rgba(4,5,13,.86) 100%)}
+.nebuleuse{filter:blur(70px);opacity:.5;mix-blend-mode:screen}
+.nebuleuse.a{background:radial-gradient(closest-side at 22% 30%,rgba(116,70,220,.55),transparent 70%);animation:flotte 46s ease-in-out infinite alternate}
+.nebuleuse.b{background:radial-gradient(closest-side at 70% 72%,rgba(30,140,190,.45),transparent 70%);animation:flotte 60s ease-in-out infinite alternate-reverse}
+@keyframes flotte{from{transform:translate(-3%,-2%) scale(1)}to{transform:translate(4%,3%) scale(1.15)}}
+#aura{background:radial-gradient(ellipse 90% 55% at 38% 108%,var(--aura),transparent 70%);transition:background 3s}
+
+/* ---------- structure ---------- */
+#app{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto minmax(0,1fr);gap:0 18px;padding:14px 18px 14px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:8px}
+.marque{font-family:var(--titre);font-weight:700;letter-spacing:.22em;font-size:19px;color:var(--gold);text-shadow:0 0 18px rgba(232,199,124,.45)}
+.lieu{color:var(--ink2);font-size:13px}
+.sousmarque{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;margin-top:4px}
+.espace{flex:1}
+.pilule{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;backdrop-filter:blur(8px);transition:border-color .2s,background .2s,transform .15s}
+button.pilule:hover{border-color:var(--gold);background:rgba(40,36,60,.8)}
+button.pilule:active{transform:scale(.96)}
+button.pilule.actif{border-color:var(--gold);color:var(--gold)}
+.nav{display:flex;align-items:center;gap:6px}
+.nav .date{font-family:var(--titre);min-width:190px;text-align:center;font-size:14px;letter-spacing:.06em}
+#direct{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;font-weight:600}
+#direct i{width:9px;height:9px;border-radius:50%;background:var(--fav);box-shadow:0 0 0 0 rgba(63,220,159,.7);animation:battement 1.8s infinite}
+#direct.off{color:var(--gold)} #direct.off i{background:var(--gold);animation:none}
+@keyframes battement{70%{box-shadow:0 0 0 9px rgba(63,220,159,0)}100%{box-shadow:0 0 0 0 rgba(63,220,159,0)}}
+
+.scene{min-height:0;display:flex;flex-direction:column;align-items:center}
+#roue{flex:1;min-height:0;width:100%;display:block;overflow:visible}
+.curseur{width:min(100%,760px);display:flex;align-items:center;gap:12px;padding:4px 6px 0}
+.curseur output{font-family:var(--titre);font-variant-numeric:tabular-nums;min-width:52px;text-align:center;color:var(--gold)}
+input[type=range]{flex:1;appearance:none;height:4px;border-radius:4px;background:linear-gradient(90deg,#27336b,#e8c77c 50%,#27336b);outline:none}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6d8,#e8c77c 55%,#a87b2a);box-shadow:0 0 14px rgba(232,199,124,.8);cursor:grab}
+.credit{font-size:11px;color:var(--muted);padding-top:4px;text-align:center;max-width:760px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- roue ---------- */
+text{font-family:"Segoe UI",system-ui,sans-serif}
+.seg{cursor:pointer;fill-opacity:.72;stroke:rgba(255,255,255,.12);stroke-width:1;transition:fill-opacity .25s,opacity .6s;animation:apparait .7s both;animation-delay:calc(var(--i)*28ms)}
+@keyframes apparait{from{opacity:0}}
+.seg.fav{fill:var(--fav)} .seg.neu{fill:var(--neu);fill-opacity:.3} .seg.evi{fill:var(--evi)}
+.seg.passe{opacity:.38}
+.seg:hover,.seg:focus-visible{fill-opacity:1}
+.seg:focus{outline:none}
+.seg.neu:hover{fill-opacity:.6}
+.seg.choisi{stroke:var(--gold);stroke-width:3}
+.seg.ici{stroke:#fff;stroke-width:2.5;animation:pulse 2.6s ease-in-out infinite;opacity:1}
+.seg:focus-visible{stroke:#fff;stroke-width:3.5;stroke-dasharray:7 4}
+@keyframes pulse{0%,100%{fill-opacity:.7}50%{fill-opacity:1}}
+.seg.neu.ici{animation-name:pulseN}@keyframes pulseN{0%,100%{fill-opacity:.3}50%{fill-opacity:.62}}
+.glyphe{font-family:var(--sym);fill:#fff;font-size:22px;text-anchor:middle;dominant-baseline:central;pointer-events:none;transition:opacity .6s}
+.glyphe.passe{opacity:.45}
+.h{fill:var(--ink2);font-size:13px;text-anchor:middle;dominant-baseline:central;font-family:var(--titre)}
+.trait{stroke:var(--muted);stroke-width:1}
+.nuit{fill:rgba(40,54,128,.55)} .jour{fill:rgba(240,200,110,.75)}
+.voc{fill:url(#hach);stroke:rgba(255,255,255,.4);stroke-width:1;cursor:help}
+.evt{fill:#fff;stroke:#0a0c1e;stroke-width:2;cursor:help;transition:r .2s}.evt:hover{r:8}
+.anneau{fill:rgba(10,12,30,.5);stroke:var(--gold2);stroke-width:1.2}
+.cloison{stroke:var(--gold2);stroke-width:1;opacity:.75}
+.grad{stroke:var(--gold2);stroke-width:.8;opacity:.5}
+.signe{font-family:var(--sym);font-size:22px;text-anchor:middle;dominant-baseline:central;cursor:help}
+.natal{fill:var(--gold);stroke:#0a0c1e;stroke-width:1;cursor:help}
+.fil{stroke:rgba(255,255,255,.28);stroke-width:1;stroke-dasharray:2 3}
+.astre{cursor:help;transition:filter .2s}
+.astre:hover{filter:brightness(1.35)}
+.astre text{font-family:var(--sym);font-size:14px;text-anchor:middle;dominant-baseline:central;fill:#0a0c1e;font-weight:700;pointer-events:none}
+#aiguille line{stroke:url(#or);stroke-width:2.5;stroke-linecap:round}
+#coeur{fill:rgba(7,9,24,.72);stroke:var(--gold2);stroke-width:1.2}
+.c-date{fill:var(--ink2);font-size:13px;letter-spacing:.2em;text-anchor:middle;font-family:var(--titre)}
+.c-heure{fill:var(--ink);font-size:44px;text-anchor:middle;font-family:var(--titre);font-weight:600;font-variant-numeric:tabular-nums}
+.c-glyphe{font-family:var(--sym);fill:var(--gold);font-size:44px;text-anchor:middle}
+.c-dieu{fill:var(--gold);font-size:22px;text-anchor:middle;font-family:var(--titre);font-weight:600;letter-spacing:.05em}
+.c-etat{font-size:13px;text-anchor:middle;font-weight:600}
+.c-suite{fill:var(--ink2);font-size:12.5px;text-anchor:middle;font-variant-numeric:tabular-nums}
+
+/* ---------- panneau ---------- */
+aside{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--gold2) transparent}
+.carte{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:16px 18px;backdrop-filter:blur(12px)}
+.carte h2{font-family:var(--titre);font-size:12px;letter-spacing:.22em;color:var(--gold);margin:0 0 10px;font-weight:600}
+#fiche{animation:glisse .45s both}
+@keyframes glisse{from{opacity:0;transform:translateY(10px)}}
+.tete{display:flex;gap:14px;align-items:center}
+.orbe{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-family:var(--sym);font-size:32px;color:#0a0c1e;font-weight:700;animation:respire 5s ease-in-out infinite}
+@keyframes respire{50%{transform:scale(1.06)}}
+.tete h1{font-family:var(--titre);font-size:23px;margin:0;line-height:1.15;color:var(--ink)}
+.tete p{margin:2px 0 0;color:var(--ink2);font-size:13px}
+.ligne{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.creneau{font-family:var(--titre);font-size:17px;font-variant-numeric:tabular-nums}
+.badge{border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:600;border:1px solid currentColor}
+.fav{color:var(--fav)} .neu{color:var(--neu)} .evi{color:var(--evi)}
+.mythe{font-family:var(--recit);font-style:italic;font-size:18px;line-height:1.35;color:var(--ink);margin:12px 0 0;padding-left:12px;border-left:2px solid var(--gold2)}
+.usage{margin:12px 0 0;font-size:14px} .usage b{color:var(--gold);font-weight:600}
+.alerte{margin:12px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,95,114,.12);border:1px solid rgba(255,95,114,.4);font-size:13px}
+ul.detail{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:13px;color:var(--ink2)}
+ul.detail li{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start}
+ul.detail span{font-weight:700;text-align:center;border-radius:6px;background:rgba(255,255,255,.06);font-variant-numeric:tabular-nums}
+.pos{color:var(--fav)} .neg{color:var(--evi)} .nul{color:var(--muted)}
+.retour{margin-top:12px;font-size:12.5px}
+.liste{display:grid;gap:8px}
+.liste button{all:unset;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid transparent;border-left:3px solid currentColor;transition:transform .15s,background .15s,border-color .15s}
+.liste button:hover,.liste button:focus-visible{background:rgba(255,255,255,.1);transform:translateX(4px);border-color:currentColor}
+.liste button.fav{color:var(--fav)}.liste button.neu{color:var(--neu)}.liste button.evi{color:var(--evi)}
+.liste .t{font-family:var(--titre);color:var(--ink);font-variant-numeric:tabular-nums;font-size:14px}
+.liste .n{color:var(--ink2);font-size:13px} .liste .s{font-weight:700}
+.vide{color:var(--muted);font-size:13px;margin:0}
+.lune{display:flex;gap:14px;align-items:center}
+.lune p{margin:0;font-size:13.5px;color:var(--ink2)} .lune b{color:var(--ink);font-family:var(--titre);font-size:15px;display:block}
+.pied{font-size:11.5px;color:var(--muted);text-align:center;padding:0 8px 6px}
+
+/* ---------- mode simple, frise, légende, guide ---------- */
+body.simple #zodiaque,body.simple #astres,body.simple .evt{display:none}
+.picto{font-size:21px;text-anchor:middle;dominant-baseline:central;pointer-events:none;transition:opacity .6s;font-family:"Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.picto.passe{opacity:.45}
+.frise{position:relative;width:min(100%,760px);height:36px;margin-top:6px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.frise button{all:unset;position:absolute;top:0;bottom:0;cursor:pointer;display:grid;place-items:center;font-size:15px;box-shadow:inset -1px 0 rgba(4,5,13,.7);transition:filter .15s,opacity .6s;overflow:hidden}
+.frise button:first-child{border-radius:9px 0 0 9px}.frise button:last-of-type{border-radius:0 9px 9px 0}
+.frise button.fav{background:rgba(63,220,159,.72)}.frise button.neu{background:rgba(143,151,201,.16)}.frise button.evi{background:rgba(255,95,114,.72)}
+.frise button:hover,.frise button:focus-visible{filter:brightness(1.35)}
+.frise button.passe{opacity:.4}
+.frise button.choisi{outline:2px solid var(--gold);outline-offset:-2px}
+.frise .ici{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:#fff;border-radius:2px;box-shadow:0 0 10px #fff;pointer-events:none}
+.reperes{width:min(100%,760px);display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding-top:2px}
+.legende{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:12.5px;color:var(--ink2);padding-top:6px}
+.legende i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.verdict{margin-top:12px;padding:10px 14px;border-radius:12px;border:1px solid currentColor;background:rgba(255,255,255,.05);display:grid;gap:2px}
+.verdict b{font-family:var(--titre);font-size:21px;letter-spacing:.08em}
+.verdict span{color:var(--ink);font-size:14.5px;line-height:1.4}
+.carte h3{font-family:var(--titre);font-size:13px;letter-spacing:.1em;color:var(--gold);margin:14px 0 0;font-weight:600}
+.orbe.emoji{font-family:"Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:30px}
+details.calcul{margin-top:12px;font-size:13px}
+details.calcul summary{cursor:pointer;color:var(--gold);font-size:13px}
+#guide{position:fixed;inset:0;z-index:30;display:none}
+#guide.on{display:block}
+#gTrou{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(2,3,10,.8),0 0 0 3px var(--gold),0 0 34px rgba(232,199,124,.7);transition:all .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#gBulle{position:fixed;width:340px;max-width:calc(100vw - 24px);background:rgba(14,16,38,.98);border:1px solid var(--gold);border-radius:16px;padding:16px 18px;transition:left .45s,top .45s;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#gBulle h3{font-family:var(--titre);color:var(--gold);margin:0 0 6px;font-size:17px}
+#gBulle p{margin:0 0 14px;font-size:15px;line-height:1.45}
+.gBas{display:flex;align-items:center;gap:8px}.gBas span{flex:1;color:var(--muted);font-size:12px}
+.gBas .principal{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:600}
+
+#bulle{position:fixed;z-index:9;pointer-events:none;display:none;max-width:300px;background:rgba(10,12,30,.94);border:1px solid var(--gold2);border-radius:10px;padding:8px 11px;font-size:12.5px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#bulle b{display:block;color:var(--gold);font-family:var(--titre);font-size:13.5px;margin-bottom:2px}
+#charge{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);font-family:var(--titre);letter-spacing:.3em;color:var(--gold);transition:opacity .8s;text-align:center;padding:16px}
+#charge.fini{opacity:0;pointer-events:none}
+#charge .cErreur{display:none;max-width:560px;margin-top:18px;font:15px/1.5 "Segoe UI",system-ui,sans-serif;letter-spacing:0;color:var(--ink)}
+#charge.erreur .cErreur{display:block}
+#charge .cErreur p{margin:0 0 6px}
+#charge .cAuto{color:var(--muted);font-size:13px}
+#charge .cBoutons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:35;display:none;align-items:center;gap:10px;width:max-content;max-width:min(640px,calc(100vw - 24px));padding:10px 12px 10px 16px;border-radius:14px;background:rgba(14,16,38,.97);border:1px solid rgba(255,95,114,.55);box-shadow:0 14px 40px rgba(0,0,0,.6);font-size:13.5px}
+#toast.on{display:flex}
+#toast span{flex:1}
+#toast button:focus-visible,#charge button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+@media (max-width:1050px){
+  body{overflow:auto} #app{height:auto;grid-template-columns:1fr;grid-template-rows:auto auto auto}
+  #roue{height:min(92vw,720px);flex:none} aside{overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<link rel="stylesheet" href="pratiques.css">
+<link rel="stylesheet" href="profils.css">
+<link rel="stylesheet" href="duo.css">
+<link rel="stylesheet" href="fond.css">
+<link rel="stylesheet" href="confort.css"><link rel="stylesheet" href="mobile.css"></head>
+<body>
+<div id="nasa"></div><div id="voile"></div>
+<div class="nebuleuse a"></div><div class="nebuleuse b"></div>
+<canvas id="ciel"></canvas><div id="aura"></div>
+<div id="charge"><div><div>LECTURE DU CIEL…</div>
+  <div class="cErreur" role="alert"><p id="cMsg"></p><p class="cAuto" id="cAuto"></p>
+    <div class="cBoutons"><button class="pilule" id="cEssai">Réessayer</button><button class="pilule" id="cProfil" hidden>Changer de profil</button></div></div></div></div>
+
+<div id="app">
+  <header>
+    <div>
+      <div class="marque">HORLOGE PLANÉTAIRE</div>
+      <div class="sousmarque">
+        <button class="pilule" id="profil" aria-haspopup="menu" aria-expanded="false" title="Changer de personne"><span id="profilNom">…</span> ▾</button>
+        <span class="lieu" id="lieu"></span>
+      </div>
+    </div>
+    <div class="espace"></div>
+    <div class="nav">
+      <button class="pilule" id="hier" title="Jour précédent" aria-label="Jour précédent">◀</button>
+      <div class="pilule date" id="date">…</div>
+      <button class="pilule" id="demain" title="Jour suivant" aria-label="Jour suivant">▶</button>
+    </div>
+    <button class="pilule" id="defiler" title="Fait défiler les 24 heures en accéléré">▶ Voir la journée défiler</button>
+    <button class="pilule" id="fond" title="Ambiance du fond">✦ Ambiance</button>
+    <button class="pilule" id="mode" title="Simple : l'essentiel. Expert : zodiaque, planètes et calcul détaillé">Mode expert</button>
+    <button class="pilule" id="aide" title="Revoir le guide" aria-label="Revoir le guide">?</button>
+    <button class="pilule" id="direct" title="Revenir à l'instant présent"><i></i><span>EN DIRECT</span></button>
+  </header>
+
+  <section class="scene">
+    <svg id="roue" viewBox="-470 -470 940 940" role="group" aria-label="Roue des heures planétaires"></svg>
+    <div class="frise" id="frise" aria-label="Ta journée en ligne"></div>
+    <div class="reperes"><span>minuit</span><span>6 h</span><span>midi</span><span>18 h</span><span>minuit</span></div>
+    <div class="curseur">
+      <input type="range" id="temps" min="0" max="1439" step="1" value="0" aria-label="Voyager dans la journée" title="Fais glisser pour voyager dans la journée">
+    </div>
+    <div class="legende">
+      <span><i style="background:var(--fav)"></i>Propice</span>
+      <span><i style="background:rgba(143,151,201,.45)"></i>Neutre</span>
+      <span><i style="background:var(--evi)"></i>À éviter</span>
+      <span><i style="background:repeating-linear-gradient(45deg,#fff 0 2px,transparent 2px 5px)"></i>Lune en pause</span>
+      <span>☀ le petit Soleil = maintenant</span>
+    </div>
+    <div class="credit" id="credit">Éphémérides VSOP87 / ELP (astronomy-engine), calculées dans le téléphone · le zodiaque tourne avec le ciel : en haut, ce qui culmine</div>
+  </section>
+
+  <aside>
+    <div class="carte" id="fiche"></div>
+    <div class="carte"><h2>LES BONS MOMENTS DU JOUR</h2><div class="liste" id="meilleurs"></div></div>
+    <div class="carte"><h2>LES MOMENTS À ÉVITER</h2><div class="liste" id="pires"></div></div>
+    <div class="carte"><h2>LA LUNE</h2><div class="lune"><svg id="luneGrande" width="62" height="62" viewBox="-31 -31 62 62"></svg><p id="luneTexte"></p></div></div>
+    <div class="pied">Chaque heure de la journée est « gouvernée » par une planète. La couleur dit si cette planète t'est favorable aujourd'hui, d'après <span id="pNaissance">ta date, ton heure et ton lieu de naissance</span>. Clique une part de la roue pour comprendre.</div>
+  </aside>
+  <main id="pratique"></main>
+</div>
+<div id="bulle"></div>
+<div id="toast" role="alert"><span id="tMsg"></span><button class="pilule" id="tEssai">Réessayer</button><button class="pilule" id="tFermer" title="Fermer" aria-label="Fermer">✕</button></div>
+<div id="guide"><div id="gTrou"></div>
+  <div id="gBulle"><h3 id="gTitre"></h3><p id="gTexte"></p>
+    <div class="gBas"><span id="gPas"></span><button class="pilule" id="gPasser">Passer</button><button class="pilule principal" id="gSuite">Suivant</button></div></div>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const V = '︎';   // force l'affichage "texte" des symboles (pas d'emoji)
+const DIEUX = {
+  Soleil:  {g:'☉', dieu:'Hélios',    titre:'le Titan au char de feu',        c:'#ffcf5a', mythe:'Chaque matin, Hélios lance son quadrige d\'or d\'un bout à l\'autre du ciel. Rien n\'échappe à son regard.'},
+  Lune:    {g:'☽', dieu:'Séléné',    titre:'la déesse au front d\'argent',   c:'#dfe6f5', mythe:'Séléné traverse la nuit sur son char d\'argent et veille sur le sommeil du berger Endymion.'},
+  Mercure: {g:'☿', dieu:'Hermès',    titre:'le messager aux sandales ailées',c:'#9fd8ff', mythe:'Messager des dieux, patron des marchands et des voyageurs : le jour de sa naissance, il inventait déjà la lyre.'},
+  Venus:   {g:'♀', dieu:'Aphrodite', titre:'née de l\'écume',                c:'#ffb3d1', mythe:'Sortie de l\'écume au large de Chypre, Aphrodite accorde le charme, l\'harmonie et la douceur des accords.'},
+  Mars:    {g:'♂', dieu:'Arès',      titre:'le dieu de la guerre',           c:'#ff6a4d', mythe:'Arès aime le fracas des batailles : la force et le courage, mais sans la mesure d\'Athéna.'},
+  Jupiter: {g:'♃', dieu:'Zeus',      titre:'roi de l\'Olympe',               c:'#f0b77a', mythe:'Maître de la foudre et gardien des serments, Zeus distribue la fortune et la justice.'},
+  Saturne: {g:'♄', dieu:'Cronos',    titre:'le Titan à la faucille',         c:'#c9b68a', mythe:'Cronos dévora ses enfants par peur d\'être détrôné. Il rappelle les limites et le temps qui passe.'},
+  Uranus:  {g:'♅', dieu:'Ouranos',   titre:'le Ciel étoilé',                 c:'#8fe3e0'},
+  Neptune: {g:'♆', dieu:'Poséidon',  titre:'l\'Ébranleur du sol',            c:'#6d8dff'},
+  Pluton:  {g:'♇', dieu:'Hadès',     titre:'le maître des Enfers',           c:'#b08adf'},
+};
+const NOM = {Venus:'Vénus'};
+const SIGNES = [['♈','Bélier','feu'],['♉','Taureau','terre'],['♊','Gémeaux','air'],['♋','Cancer','eau'],['♌','Lion','feu'],['♍','Vierge','terre'],
+                ['♎','Balance','air'],['♏','Scorpion','eau'],['♐','Sagittaire','feu'],['♑','Capricorne','terre'],['♒','Verseau','air'],['♓','Poissons','eau']];
+const ELEM = {feu:'#ff9d7a', terre:'#9fd79a', air:'#ffe08a', eau:'#8fc4ff'};
+const QUAL = {fav:'✓ Propice', neu:'· Neutre', evi:'✕ À éviter'};
+const MOT = {fav:'Propice', neu:'Neutre', evi:'À éviter'};
+/* à quoi sert chaque heure, en mots simples */
+const ACTIV = {
+  Jupiter: {i:'💰', t:'Argent et demandes',   v:'parler d\'argent ou demander quelque chose',  ex:'demander, négocier, investir, postuler'},
+  Venus:   {i:'💞', t:'Accords et plaisir',   v:'conclure un accord ou te faire plaisir',      ex:'achats, rendez-vous, se réconcilier, prendre soin de soi'},
+  Mercure: {i:'✉️', t:'Messages et contrats', v:'écrire, appeler ou signer',                   ex:'mails, appels, papiers, réfléchir, apprendre'},
+  Mars:    {i:'💪', t:'Sport et action',      v:'bouger et passer à l\'action',                ex:'sport, bricolage, trancher une décision'},
+  Saturne: {i:'🧹', t:'Ranger et finir',      v:'ranger et terminer ce qui traîne',            ex:'trier, nettoyer, finir un dossier, ne rien lancer de neuf'},
+  Soleil:  {i:'🌟', t:'Se montrer',           v:'te montrer et prendre la parole',             ex:'réunion, présentation, demander de la reconnaissance'},
+  Lune:    {i:'🌙', t:'Calme et intuition',   v:'rester au calme et écouter ton ressenti',     ex:'routine, famille, repos, cuisine'},
+};
+const DOMAINE = {Soleil:'ta vitalité', Lune:'tes émotions', Mercure:'ta communication', Venus:'ton argent et tes relations', Mars:'ton énergie',
+                 Jupiter:'ta chance', Saturne:'ta discipline', ASC:'ta personne', MC:'ta carrière'};
+const majuscule = s => s.charAt(0).toUpperCase() + s.slice(1);
+const lePl = p => p === 'Lune' ? 'la Lune' : p === 'Soleil' ? 'le Soleil' : nom(p);      // la Lune, le Soleil, Vénus
+const ilPl = p => p === 'Lune' || p === 'Venus' ? 'elle' : 'il';
+const POSS = {Soleil:'ton Soleil', Lune:'ta Lune', Mercure:'ton Mercure', Venus:'ta Vénus', Mars:'ton Mars', Jupiter:'ton Jupiter', Saturne:'ton Saturne', ASC:'ton Ascendant', MC:'ton Milieu du Ciel'};
+const ASP_FR = {conj:'est sur', sextile:'fait un sextile à', trigone:'fait un trigone à', carre:'fait un carré à', oppos:'s\'oppose à'};
+const versPl = (asp, pl) => (asp === 'conj' ? 'rejoint ' : (ASP_FR[asp] || asp) + ' ') + (pl === 'Soleil' ? 'le Soleil' : nom(pl));   // « fait un trigone à Jupiter »
+/* le rôle de la planète dans le thème de naissance, phrase par phrase (textes du serveur, sans accents) */
+function raisonsRole(txt, pl) {
+  const p = lePl(pl), il = ilPl(pl), f = il === 'elle', ne = G('né', 'née'), moment = s => s === 'diurne' ? 'de jour' : 'de nuit';
+  return txt.split(' + ').map((r, k) => { let m; const qui = k ? il : p;      // la première raison nomme la planète
+    if ((m = r.match(/^maitre(?:sse)? de ton ASC \((.+?)\)/))) return `${p} gouverne ton Ascendant (${fr(m[1])}) : ${il} parle de toi et de tes décisions`;
+    if ((m = r.match(/^maitre(?:sse)? de ton MC \((.+?)\)/))) return `${p} gouverne ton Milieu du Ciel (${fr(m[1])}) : ta carrière, ta réussite`;
+    if ((m = r.match(/^grand benefique de secte \(theme (\w+)\)/))) return `${qui} est la planète la plus favorable de ton thème, car tu es ${ne} ${moment(m[1])} : expansion et gains`;
+    if (/^benefique hors secte/.test(r)) return `${qui} est une planète favorable pour toi, au second plan`;
+    if (/^malefique de secte/.test(r)) return `${qui} est exigeant${f ? 'e' : ''} pour toi, mais en partie adouci${f ? 'e' : ''} dans ton thème`;
+    if (/^malefique contraire/.test(r)) return `${qui} est la planète la plus exigeante de ton thème`;
+    if ((m = r.match(/^luminaire de secte \(theme (\w+)\)/))) return `${qui} est la lumière qui guide ton thème, car tu es ${ne} ${moment(m[1])}`;
+    if (/^benefique \(heure/.test(r)) return `${qui} est une planète favorable pour toi`;
+    if (/^malefique \(heure/.test(r)) return `${qui} est une planète exigeante pour toi`;
+    if (r === 'en domicile') return `à ta naissance, ${qui} était dans son propre signe, donc ${f ? 'forte' : 'fort'}`;
+    if (r === 'en exaltation') return `à ta naissance, ${qui} était ${f ? 'exaltée' : 'exalté'}, un atout`;
+    if (r === 'en exil') return `à ta naissance, ${qui} était en exil, moins à l'aise`;
+    if (r === 'en chute') return `à ta naissance, ${qui} était en chute, un peu fragile`;
+    if ((m = r.match(/^angulaire \(M(\d+)\)/))) return `${qui} est sur un angle de ton thème (maison ${m[1]}), où ${il} pèse lourd`;
+    if ((m = r.match(/^en M(\d+) \(maison difficile\)/))) return `${qui} est en maison ${m[1]} de ton thème, une maison difficile`;
+    if ((m = r.match(/^stellium (.+)/))) return `${qui} fait partie d'un groupe de planètes en ${fr(m[1])} dans ton thème`;
+    if (/^degre anaretique/.test(r)) return `à ta naissance, ${qui} était au tout dernier degré de son signe (29e), une position instable`;
+    if (/^sans r/.test(r)) return `${p} n'a pas de rôle particulier dans ton thème`;
+    return fr(r);
+  });
+}
+/* traduit une ligne technique du calcul en phrase simple (null = à ne pas afficher) */
+function simple(t, v, x) {
+  const P = majuscule(lePl(x.pl)), p = lePl(x.pl); let m;
+  if ((m = t.match(/^Dignite du jour \(([+-]?\d+)/))) { const n = +m[1], etat = /EXALTATION/.test(t) ? ` (${ilPl(x.pl) === 'elle' ? 'exaltée' : 'exalté'})` : /DOMICILE/.test(t) ? ' (dans son signe)' : /EXIL/.test(t) ? ' (en exil)' : /CHUTE/.test(t) ? ' (en chute)' : '';
+    return n >= 4 ? `${P} est en forme aujourd'hui dans le ciel${etat}` : n <= -3 ? `${P} est faible aujourd'hui dans le ciel${etat}` : `${P} a une force moyenne aujourd'hui${etat}`; }
+  if (/^Role natal : /.test(t)) { let vu = false;      // « à ta naissance » une seule fois par phrase
+    return majuscule(raisonsRole(t.replace(/^Role natal : /, ''), x.pl).map(r => r.startsWith('à ta naissance, ') ? (vu ? r.slice(16) : (vu = true, r)) : r).join(' ; ')); }
+  if ((m = t.match(/^Transit : \S+ (\S+) (\S+) natal \(orbe ([\d.]+)/))) return `Pendant cette heure, ${p} ${ASP_FR[m[1]] || m[1]} ${POSS[m[2]] || m[2]} de naissance (${DOMAINE[m[2]] || 'ton thème'}) : ${v > 0 ? 'un soutien' : 'une tension'}, à ${m[3].replace('.', ',')}° près`;
+  if ((m = t.match(/^Lune (\S+) (\S+) natal \(exact (.+)\)/))) return `La Lune ${ASP_FR[m[1]] || m[1]} ${POSS[m[2]] || m[2]} de naissance vers ${m[3]} (${DOMAINE[m[2]] || 'ton thème'}) : ${v > 0 ? 'un soutien' : 'une tension'}`;
+  if ((m = t.match(/^Lune (\S+) (\S+) \(ciel, exact (.+)\)/))) return `La Lune ${versPl(m[1], m[2]).replace(/à le Soleil$/, 'au Soleil')} vers ${m[3]} : ${v > 0 ? 'une aide' : 'une contrariété'}`;
+  if (/vide de course/.test(t)) return 'La Lune est en pause : ce qu\'on commence pendant cette heure n\'aboutit pas';
+  if (/plafonne/.test(t)) return null;
+  return fr(t);
+}
+function prochainBon(i) { const k = D.heures.findIndex((h, j) => j > i && h.q === 'fav' && !h.voc); return k < 0 ? null : D.heures[k]; }
+function conseil(x, i) {
+  const a = ACTIV[x.pl], n = prochainBon(i), suite = n ? ` Prochain bon moment : ${hm(n.d)}.` : ' Plus de bon moment aujourd\'hui.';
+  if (x.q === 'fav') return x.voc ? `Bon moment pour ${a.v}, mais la Lune est en pause : évite de lancer du neuf.` : `Bon moment pour ${a.v}.`;
+  if (x.q === 'neu') return `Moment ordinaire : tu peux ${a.v}, sans coup de pouce particulier.` + suite;
+  return 'Mauvais moment pour lancer quelque chose d\'important.' + suite;
+}
+/* ---------- la planète de l'heure dans le thème de la personne affichée ---------- */
+const MAITRE_SIGNE = ['Mars', 'Venus', 'Mercure', 'Lune', 'Soleil', 'Mercure', 'Venus', 'Mars', 'Jupiter', 'Saturne', 'Saturne', 'Jupiter'];   // maîtres traditionnels, Bélier → Poissons
+const MAISONS = [['ta personne, ton allure, tes initiatives', 'toi-même'], ['ton argent, tes ressources', 'ton argent'], ['tes échanges, tes proches, tes trajets', 'tes échanges'],
+  ['ton foyer, ta famille, tes racines', 'ta famille'], ['tes plaisirs, tes créations, tes enfants', 'tes plaisirs'], ['ton travail au quotidien, ta santé', 'ton quotidien'],
+  ['ta vie à deux, tes associés, tes contrats', 'ta vie à deux'], ['l\'argent partagé, tes engagements profonds', 'tes engagements'],
+  ['tes études, tes voyages, tes convictions', 'tes projets lointains'], ['ta carrière, ton image, tes démarches officielles', 'ta carrière'],
+  ['tes amis, tes réseaux, tes projets', 'tes amis'], ['ton repos, ta vie intérieure', 'ta vie intérieure']];
+const signeLon = l => Math.floor(n360(l) / 30);
+function maisonNatale(l) { const c = D.theme.cusps; for (let k = 0; k < 12; k++) if (n360(l - c[k]) < n360(c[(k + 1) % 12] - c[k])) return k + 1; return 12; }
+function pourToi(x) {                      // ce que l'heure de x.pl réveille chez la personne affichée, d'après son thème de naissance
+  const th = D.theme;
+  if (!th || !th.pos || !(x.pl in th.pos) || !MAITRE_SIGNE.includes(x.pl)) return null;
+  const hc = th.heure_connue !== false && th.heure != null && Array.isArray(th.cusps) && th.cusps.length === 12, l = th.pos[x.pl], s = signeLon(l);
+  const m = hc ? maisonNatale(l) : 0;
+  const regies = hc ? [...new Set(th.cusps.map((c, k) => MAITRE_SIGNE[signeLon(c)] === x.pl ? k + 1 : 0))].filter(k => k && k !== m) : [];
+  const f = Math.min(1, Math.max(0, ((x.d + x.f) / 2 - D.t0) / (D.t1 - D.t0))), lc = lon(x.pl, f);
+  return {hc, s, m, regies, sc: signeLon(lc), mc: hc ? maisonNatale(lc) : 0};
+}
+function blocPourToi(x) {                  // fiche de l'heure : la planète chez toi, ce qu'elle gouverne, où elle passe, et le conseil qui en découle
+  const t = pourToi(x), a = ACTIV[x.pl];
+  if (!t) return `<p class="usage"><b>Par exemple :</b> ${a.ex}</p>`;
+  const p = lePl(x.pl), il = ilPl(x.pl), prenom = esc(String((D.profil && D.profil.prenoms) || '').trim().split(/\s+/)[0] || '');
+  const cles = t.m ? [t.m, ...t.regies].slice(0, 2) : [], courts = cles.map(k => MAISONS[k - 1][1]).join(' ou ');
+  const concret = !cles.length ? (x.q === 'evi' ? `<b>Concrètement :</b> garde plutôt pour plus tard : ${a.ex}.` : `<b>Par exemple :</b> ${a.ex}`)
+    : x.q === 'fav' && !x.voc ? `<b>Concrètement :</b> ${a.v}, en priorité pour ${courts}.`
+    : x.q === 'fav' ? `<b>Concrètement :</b> tu peux ${a.v} pour ${courts}, sans rien lancer de neuf.`
+    : x.q === 'neu' ? `<b>Concrètement :</b> si tu en as besoin, tu peux ${a.v}, plutôt pour ${MAISONS[cles[0] - 1][1]}.`
+    : `<b>Concrètement :</b> évite de décider quoi que ce soit pour ${courts} pendant cette heure.`;
+  const etEntre = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l.join('');
+  const aMidi = !t.hc && x.pl === 'Lune' ? ' (position calculée à midi, faute d\'heure de naissance)' : '';
+  return `<h3>Pour toi${prenom ? ', ' + prenom : ''}</h3>
+    <p class="usage">À ta naissance, ${p} était en ${SIGNES[t.s][1]}${aMidi}${t.m ? `, dans ta <b>maison ${t.m}</b> : ${MAISONS[t.m - 1][0]}` : ''}.</p>
+    ${t.regies.length ? `<p class="usage">${majuscule(il)} gouverne aussi ${t.regies.length > 1 ? 'tes maisons' : 'ta maison'} ${etEntre(t.regies.map(k => `<b>${k}</b> (${MAISONS[k - 1][0]})`))}.</p>` : ''}
+    <p class="usage">Pendant cette heure, ${p} passe dans le ciel en ${SIGNES[t.sc][1]}${t.mc ? `, dans ta maison ${t.mc} (${MAISONS[t.mc - 1][0]})` : ''}.</p>
+    ${t.hc ? '' : '<p class="usage">Sans heure de naissance, on ne connaît pas tes maisons : le conseil reste général.</p>'}
+    <p class="usage">${concret}</p>`;
+}
+function pourToiCourt(x) {                 // une ligne pour la carte « En ce moment » de l'onglet Aujourd'hui
+  const t = pourToi(x);
+  if (!t) return '';
+  return `Dans ton thème, ${lePl(x.pl)} est en ${SIGNES[t.s][1]}${!t.hc && x.pl === 'Lune' ? ' (calculée à midi)' : ''}${t.m ? `, maison ${t.m} : ${MAISONS[t.m - 1][0]}` : ''}.`;
+}
+const memoire = { lire(k, d) { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } }, ecrire(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+let expert = memoire.lire('mode', 'simple') === 'expert';
+const PHASES = ['Nouvelle Lune','Premier croissant','Premier quartier','Lune gibbeuse croissante','Pleine Lune','Lune gibbeuse décroissante','Dernier quartier','Dernier croissant'];
+const ACCENTS = [[/Dignite/g,'Dignité'],[/Role natal/g,'Rôle natal'],[/maitresse/g,'maîtresse'],[/maitre/g,'maître'],[/Venus/g,'Vénus'],[/\bcarre\b/g,'carré'],
+  [/\boppos\b/g,'opposition'],[/\bconj\b/g,'conjonction'],[/plafonne\b/g,'plafonné'],[/est lance\b/g,'est lancé'],[/benefique/g,'bénéfique'],[/malefique/g,'maléfique'],
+  [/degre anaretique/g,'degré anarétique'],[/decisions/g,'décisions'],[/carriere/g,'carrière'],[/visibilite/g,'visibilité'],[/theme/g,'thème'],[/a la secte/g,'à la secte'],
+  [/delais/g,'délais'],[/autorite/g,'autorité'],[/Belier/g,'Bélier'],[/Gemeaux/g,'Gémeaux']];
+const fr = s => ACCENTS.reduce((t,[a,b]) => t.replace(a,b), s);
+const nom = p => NOM[p] || p;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// accord selon le profil affiché : G('né', 'née'), G('heureux', 'heureuse')…
+const G = (m, f) => (D && D.profil && D.profil.genre === 'f' ? f : m);
+// « de » devant un nom : d'Aphrodite, d'Hélios, du Nil, de Zeus (b = mise en gras du nom)
+const dePlanete = p => p === 'Soleil' ? 'du Soleil' : p === 'Lune' ? 'de la Lune' : 'de ' + nom(p);      // l'heure du Soleil, de la Lune, de Vénus
+const deNom = (s, b) => { const l = s.startsWith('Le ') ? ['du ', s.slice(3)] : [/^[aeiouyàâäéèêëîïôöûüh]/i.test(s) ? "d'" : 'de ', s]; return l[0] + (b ? '<b>' + l[1] + '</b>' : l[1]); };
+
+const R = {coeur:150, voc0:156, voc1:172, s0:180, s1:270, b0:276, b1:290, h:312, z0:330, z1:374, orbite:[398,424,448]};
+const DUREE_DEFILE = 26000;
+
+let D = null, T = Date.now(), direct = true, defile = null, choisi = null, charge = false, glisse = false;
+let vues = {}, derniereFiche = '', gen = 0;
+// les modules chargés après cette page (une erreur dans l'un d'eux ne doit pas bloquer l'horloge)
+const annexe = n => { try { return n === 'Profils' ? (typeof Profils === 'undefined' ? null : Profils) : (typeof Pratiques === 'undefined' ? null : Pratiques); } catch (e) { return null; } };
+const horlogeVisible = () => (document.body.dataset.onglet || 'horloge') === 'horloge';
+const heureConnue = () => !(D && D.theme && D.theme.heure_connue === false);
+
+/* ---------- utilitaires ---------- */
+function el(tag, attrs, parent, texte) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (texte !== undefined) e.textContent = texte;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const rad = d => d * Math.PI / 180;
+const pt = (deg, r) => [r * Math.cos(rad(deg)), r * Math.sin(rad(deg))];
+const n360 = a => ((a % 360) + 360) % 360;
+const w180 = a => n360(a + 180) - 180;
+function secteur(a0, a1, r0, r1) {
+  const g = (a1 - a0) > 180 ? 1 : 0, f = n => n.toFixed(2);
+  const [x1,y1] = pt(a0,r1), [x2,y2] = pt(a1,r1), [x3,y3] = pt(a1,r0), [x4,y4] = pt(a0,r0);
+  return `M${f(x1)} ${f(y1)}A${r1} ${r1} 0 ${g} 1 ${f(x2)} ${f(y2)}L${f(x3)} ${f(y3)}A${r0} ${r0} 0 ${g} 0 ${f(x4)} ${f(y4)}Z`;
+}
+const angleT = t => (t - D.t0) / (D.t1 - D.t0) * 360 + 90;          // minuit en bas, midi en haut
+/* Heures et dates : dans le fuseau de la personne affichée (sa ville de vie), qui peut différer de celui du PC */
+const TZ_PC = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } })();
+let TZ = TZ_PC;                                     // mis à jour à chaque jour chargé (D.fuseau)
+const formats = new Map();
+function fmt(o, tz = TZ) { const k = tz + JSON.stringify(o); let f = formats.get(k); if (!f) { f = new Intl.DateTimeFormat('fr-FR', {...o, timeZone: tz}); formats.set(k, f); } return f; }
+function partiesLocales(t, tz = TZ) {                 // {year, month, day, hour, minute, second} à l'instant t dans le fuseau tz
+  const o = {};
+  for (const p of fmt({year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'}, tz).formatToParts(t))
+    if (p.type !== 'literal') o[p.type] = +p.value;
+  return o;
+}
+const decalageMin = (t, tz = TZ) => { const p = partiesLocales(t, tz); return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(t / 1000) * 1000) / 60000); };
+const hm = t => fmt({hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).format(t);
+const hms = t => fmt({hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'}).format(t);
+const dateLocale = t => { const p = partiesLocales(t); return p.year + '-' + String(p.month).padStart(2,'0') + '-' + String(p.day).padStart(2,'0'); };
+const minutesLocales = t => { const p = partiesLocales(t); return p.hour * 60 + p.minute; };
+const jourPlus = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };   // calendrier pur
+function instantLocal(iso, h = 0, m = 0) {             // l'instant où il est h:m le jour iso, dans le fuseau TZ
+  const [y, M, j] = iso.split('-').map(Number), v = Date.UTC(y, M - 1, j, h, m);
+  const t1 = v - decalageMin(v) * 60000, t2 = v - decalageMin(t1) * 60000;
+  if (t2 === t1) return t1;
+  const t3 = v - decalageMin(t2) * 60000;
+  return t3 === t2 ? t2 : Math.max(t2, t3);           // heure sautée par un changement d'heure : l'instant d'après
+}
+function ecartPC(t = Date.now()) {                    // « 8 h d'avance sur ce PC », « 6 h de retard sur ce PC », '' si même heure
+  const e = decalageMin(t, TZ) - decalageMin(t, TZ_PC);
+  if (!e) return '';
+  const a = Math.abs(e), h = Math.floor(a / 60), m = a % 60, d = (h ? h + ' h' : '') + (m ? (h ? ' ' : '') + m + ' min' : '');
+  return d + (e > 0 ? ' d\'avance' : ' de retard') + ' sur ce PC';
+}
+const lon = (p, f) => n360(D.planetes[p][0] + w180(D.planetes[p][1] - D.planetes[p][0]) * f);
+const position = l => { const s = SIGNES[Math.floor(n360(l) / 30)]; return Math.floor(n360(l) % 30) + '° ' + s[1]; };
+const signe = v => (v > 0 ? '+' : '') + v;
+function maj(e, texte) { if (e.textContent !== texte) e.textContent = texte; }
+
+/* ---------- infobulle ---------- */
+const bulle = $('#bulle');
+function infobulle(e, titre, lignes) {
+  e.addEventListener('mousemove', ev => {
+    const [t, l] = typeof titre === 'function' ? titre() : [titre, lignes];
+    bulle.innerHTML = '<b>' + esc(t) + '</b>' + (l || []).map(x => '<div>' + esc(x) + '</div>').join('');
+    bulle.style.display = 'block';
+    bulle.style.left = Math.min(ev.clientX + 16, innerWidth - bulle.offsetWidth - 8) + 'px';
+    bulle.style.top = Math.min(ev.clientY + 16, innerHeight - bulle.offsetHeight - 8) + 'px';
+  });
+  e.addEventListener('mouseleave', () => bulle.style.display = 'none');
+}
+
+/* ---------- lune (phase réelle) ---------- */
+function dessineLune(svg, r, elong) {
+  const e = n360(elong), croissante = e < 180, a = croissante ? e : 360 - e;
+  const rx = Math.abs(Math.cos(rad(a))) * r, bombe = a > 90 ? 1 : 0;
+  svg.innerHTML = '';
+  el('circle', {r, fill:'#1b2038', stroke:'rgba(255,255,255,.35)', 'stroke-width':1}, svg);
+  el('path', {d:`M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${rx.toFixed(2)} ${r} 0 0 ${bombe} 0 ${-r}Z`, fill:'#f3efe2',
+              transform: croissante ? '' : 'scale(-1,1)', style:'filter:drop-shadow(0 0 6px rgba(240,240,255,.7))'}, svg);
+}
+
+/* ---------- construction de la roue ---------- */
+function construire() {
+  gen++;
+  const svg = $('#roue');
+  svg.innerHTML = '';
+  document.body.classList.toggle('simple', !expert);
+  svg.setAttribute('viewBox', expert ? '-470 -470 940 940' : '-336 -336 672 672');
+  $('#mode').textContent = expert ? 'Mode simple' : 'Mode expert';
+  vues = {segs:[], glyphes:[], signes:[], astres:{}, cases:[]};
+  const defs = el('defs', {}, svg);
+  defs.innerHTML = `
+    <pattern id="hach" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(255,255,255,.6)" stroke-width="2"/></pattern>
+    <linearGradient id="or" x1="0" x2="1"><stop offset="0" stop-color="#e8c77c" stop-opacity="0"/><stop offset=".35" stop-color="#e8c77c"/><stop offset="1" stop-color="#fff3cf"/></linearGradient>
+    <radialGradient id="soleil"><stop offset="0" stop-color="#fffbe6"/><stop offset=".5" stop-color="#ffd257"/><stop offset="1" stop-color="#ff9d2e"/></radialGradient>
+    <filter id="halo" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` +
+    Object.entries(DIEUX).map(([k,d]) => `<radialGradient id="g${k}" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="${d.c}"/><stop offset="1" stop-color="${d.c}" stop-opacity=".55"/></radialGradient>`).join('');
+
+  /* zodiaque tournant */
+  const zod = el('g', {id:'zodiaque'}, svg);
+  el('path', {d: secteur(0, 359.999, R.z0, R.z1), class:'anneau'}, zod);
+  for (let i = 0; i < 72; i++) {
+    const a = -i * 5, [x1,y1] = pt(a, R.z0), [x2,y2] = pt(a, R.z0 + (i % 6 === 0 ? R.z1 - R.z0 : i % 2 === 0 ? 8 : 4));
+    el('line', {x1, y1, x2, y2, class: i % 6 === 0 ? 'cloison' : 'grad'}, zod);
+  }
+  SIGNES.forEach((s, i) => {
+    const [x, y] = pt(-(i * 30 + 15), (R.z0 + R.z1) / 2 + 3);
+    const t = el('text', {class:'signe', fill:ELEM[s[2]]}, zod, s[0] + V);
+    t._xy = [x, y];
+    infobulle(t, s[1], ['Signe de ' + s[2]]);
+    vues.signes.push(t);
+  });
+  for (const [k, l] of Object.entries(D.natal)) {
+    if ((k === 'ASC' || k === 'MC') && !heureConnue()) continue;     // sans l'heure de naissance, pas d'ascendant ni de MC
+    const [x, y] = pt(-l, R.z0 - 7), fem = k === 'Lune' || k === 'Venus';
+    const m = el('path', {d:'M0 -6L5 0L0 6L-5 0Z', class:'natal', transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`}, zod);
+    infobulle(m, k === 'ASC' ? 'Ton Ascendant' : k === 'MC' ? 'Ton Milieu du Ciel' : (fem ? 'Ta ' : 'Ton ') + nom(k) + (fem ? ' natale' : ' natal'), [position(l)]);
+  }
+
+  /* cadran 24 h */
+  const cad = el('g', {id:'cadran'}, svg);
+  el('path', {d: secteur(0, 359.999, R.b0, R.b1), class:'nuit'}, cad);
+  el('path', {d: secteur(angleT(D.lever), angleT(D.coucher), R.b0, R.b1), class:'jour'}, cad);
+  for (let h = 0; h < 24; h++) {
+    const a = h * 15 + 90, [x1,y1] = pt(a, R.b1 + 3), [x2,y2] = pt(a, R.b1 + (h % 3 ? 7 : 11));
+    el('line', {x1, y1, x2, y2, class:'trait'}, cad);
+    if (h % 3 === 0) { const [x, y] = pt(a, R.h); el('text', {x, y, class:'h'}, cad, String(h).padStart(2,'0') + 'h'); }
+  }
+  D.heures.forEach((x, i) => {
+    const a0 = angleT(Math.max(x.d, D.t0)) + .5, a1 = angleT(Math.min(x.f, D.t1)) - .5;
+    const p = el('path', {d: secteur(a0, a1, R.s0, R.s1), class:'seg ' + x.q, style:'--i:' + i, tabindex:0,
+                          role:'button', 'aria-label': `${nom(x.pl)} ${hm(x.d)} à ${hm(x.f)}, score ${signe(x.tot)}`}, cad);
+    p.addEventListener('click', () => choisir(i));
+    p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choisir(i); } });
+    infobulle(p, `${ACTIV[x.pl].i} ${ACTIV[x.pl].t}`, [`${hm(x.d)} – ${hm(x.f)} · ${MOT[x.q]}` + (expert ? ` (score ${signe(x.tot)})` : ''), `Heure ${deNom(DIEUX[x.pl].dieu)} (${nom(x.pl)})`, x.voc ? '⚠ Lune en pause' : 'Clique pour comprendre']);
+    vues.segs.push(p);
+    let g = null;
+    if (a1 - a0 > 6) {
+      const [gx, gy] = pt((a0 + a1) / 2, (R.s0 + R.s1) / 2);
+      g = expert ? el('text', {x:gx, y:gy, class:'glyphe'}, cad, DIEUX[x.pl].g + V) : el('text', {x:gx, y:gy, class:'picto'}, cad, ACTIV[x.pl].i);
+    }
+    vues.glyphes.push(g);
+  });
+  D.voc.forEach(v => {
+    const p = el('path', {d: secteur(angleT(Math.max(v.a, D.t0)), angleT(Math.min(v.b, D.t1)), R.voc0, R.voc1), class:'voc'}, cad);
+    infobulle(p, 'Lune en pause', [`${hm(Math.max(v.a, D.t0))} → ${hm(Math.min(v.b, D.t1))}`, 'Ce qu\'on commence pendant ce temps n\'aboutit pas. Mieux vaut attendre.', expert ? 'Terme technique : Lune vide de course.' : null].filter(Boolean));
+  });
+  /* frise : la même journée, à plat */
+  const fz = $('#frise'), duree = D.t1 - D.t0;
+  fz.innerHTML = '';
+  D.heures.forEach((x, i) => {
+    const a = Math.max(x.d, D.t0), b = Math.min(x.f, D.t1), c = document.createElement('button');
+    c.className = x.q; c.style.left = ((a - D.t0) / duree * 100) + '%'; c.style.width = ((b - a) / duree * 100) + '%';
+    c.textContent = ACTIV[x.pl].i; c.title = `${hm(x.d)} – ${hm(x.f)} · ${ACTIV[x.pl].t} · ${MOT[x.q]}`;
+    c.addEventListener('click', () => choisir(i, true));
+    fz.appendChild(c); vues.cases.push(c);
+  });
+  vues.ici = document.createElement('div'); vues.ici.className = 'ici'; fz.appendChild(vues.ici);
+  D.evs.forEach(e => {
+    const [cx, cy] = pt(angleT(e.t), (R.b0 + R.b1) / 2);
+    infobulle(el('circle', {cx, cy, r:5, class:'evt'}, cad), fr(e.txt), ['Exact à ' + hm(e.t)]);
+  });
+
+  /* aiguille = le Soleil sur le cadran */
+  const aig = el('g', {id:'aiguille'}, svg);
+  el('line', {x1:R.coeur + 4, y1:0, x2:R.b0 - 2, y2:0}, aig);
+  el('circle', {cx:(R.b0 + R.b1) / 2, cy:0, r:11, fill:'url(#soleil)', filter:'url(#halo)'}, aig);
+
+  /* planètes sur le zodiaque */
+  const gA = el('g', {id:'astres'}, svg);
+  Object.keys(D.planetes).forEach(p => {
+    const g = el('g', {class:'astre'}, gA);
+    const fil = el('line', {class:'fil'}, g);
+    const corps = el('g', {style:`filter:drop-shadow(0 0 7px ${DIEUX[p].c})`}, g);
+    let lune = null;
+    if (p === 'Lune') lune = el('g', {}, corps);
+    else { el('circle', {r: p === 'Soleil' ? 14 : 11, fill:`url(#g${p})`}, corps); el('text', {}, corps, DIEUX[p].g + V); }
+    infobulle(g, () => [`${DIEUX[p].g + V} ${nom(p)} · ${DIEUX[p].dieu}`, [position(vues.astres[p].l), DIEUX[p].titre]]);
+    vues.astres[p] = {g, fil, corps, lune, l:0};
+  });
+
+  /* coeur */
+  const c = el('g', {}, svg);
+  el('circle', {r:R.coeur, id:'coeur'}, c);
+  vues.cDate = el('text', {y:-92, class:'c-date'}, c);
+  vues.cHeure = el('text', {y:-44, class:'c-heure'}, c);
+  vues.cGlyphe = el('text', {y:16, class:'c-glyphe', filter:'url(#halo)'}, c);
+  vues.cDieu = el('text', {y:50, class:'c-dieu'}, c);
+  vues.cEtat = el('text', {y:74, class:'c-etat'}, c);
+  vues.cSuite = el('text', {y:102, class:'c-suite'}, c);
+
+  /* en-tête + listes */
+  const d = new Date(D.date + 'T12:00:00');
+  $('#date').textContent = d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+  // la ville (D.ville) est affichée juste avant, sur le bouton du profil ; ailleurs dans le monde, on le rappelle
+  const ecart = ecartPC();
+  $('#lieu').textContent = (ecart ? `heure de ${D.ville}, ${ecart} · ` : '') + `le soleil se lève à ${hm(D.lever)} et se couche à ${hm(D.coucher)}` + (expert ? ` · jour ${deNom(DIEUX[D.maitre].dieu)} (${nom(D.maitre)})` : '');
+  $('#lieu').title = D.ville ? 'À ' + D.ville : '';
+  $('#pNaissance').textContent = heureConnue() ? 'ta date, ton heure et ton lieu de naissance' : 'ta date et ton lieu de naissance (heure inconnue)';
+  const liste = (id, idx, vide) => {
+    const box = $(id); box.innerHTML = '';
+    if (!idx.length) { box.innerHTML = `<p class="vide">${vide}</p>`; return; }
+    idx.forEach(i => {
+      const x = D.heures[i], b = document.createElement('button');
+      b.className = x.q;
+      b.innerHTML = `<span class="t">${hm(x.d)} – ${hm(x.f)}</span><span class="n">${ACTIV[x.pl].i} ${ACTIV[x.pl].t}${expert ? ' · ' + DIEUX[x.pl].dieu : ''}</span><span class="s">${expert ? signe(x.tot) : MOT[x.q]}</span>`;
+      b.addEventListener('click', () => choisir(i, true));
+      box.appendChild(b);
+    });
+  };
+  liste('#meilleurs', D.meilleurs, 'Aucune heure franchement favorable aujourd\'hui.');
+  liste('#pires', D.pires, 'Rien de franchement défavorable.');
+  derniereFiche = '';
+  for (const n of ['Pratiques', 'Profils']) {
+    const m = annexe(n);
+    try { if (m) m.jour(); } catch (e) { console.error(n + '.jour', e); }   // un onglet en panne ne bloque pas l'horloge
+  }
+}
+
+/* ---------- fiche de l'heure ---------- */
+function fiche(i, enCours) {
+  const cle = [D.date, i, enCours, choisi !== null, expert].join('|');
+  if (cle === derniereFiche) return;
+  derniereFiche = cle;
+  const box = $('#fiche'), x = D.heures[i];
+  if (!x) { box.innerHTML = '<p class="vide">Aucune heure à cet instant.</p>'; return; }
+  const d = DIEUX[x.pl], a = ACTIV[x.pl];
+  const cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : 'nul';
+  const raisons = x.detail.map(([t, v]) => [simple(t, v, x), v]).filter(r => r[0]);
+  box.style.animation = 'none'; box.offsetWidth; box.style.animation = '';
+  box.innerHTML = `
+    <h2>${enCours ? 'EN CE MOMENT' : 'MOMENT CHOISI'} · ${hm(x.d)} – ${hm(x.f)}</h2>
+    <div class="tete"><div class="orbe emoji" style="background:radial-gradient(circle at 35% 30%,#fff,${d.c} 55%,${d.c}88);box-shadow:0 0 28px ${d.c}aa">${a.i}</div>
+      <div><h1>${a.t}</h1><p>Heure ${deNom(d.dieu)}, ${d.titre} · planète ${nom(x.pl)}</p></div></div>
+    <div class="verdict ${x.q}"><b>${MOT[x.q]}</b><span>${esc(conseil(x, i))}</span></div>
+    ${blocPourToi(x)}
+    ${x.voc ? '<p class="alerte">⚠ <b>Lune en pause</b> pendant cette heure : ce qu\'on commence n\'aboutit pas. Garde les choses importantes pour plus tard.</p>' : ''}
+    <h3>Pourquoi ?</h3>
+    <ul class="detail">${raisons.map(([t, v]) => `<li><span class="${cls(v)}">${v > 0 ? '👍' : v < 0 ? '👎' : '•'}</span><div>${esc(t)}</div></li>`).join('')}</ul>
+    <p class="mythe">${d.mythe}</p>
+    <details class="calcul"${expert ? ' open' : ''}><summary>Voir le calcul (score ${signe(x.tot)})</summary>
+      <ul class="detail">${x.detail.map(([t, v]) => `<li><span class="${cls(v)}">${signe(v)}</span><div>${esc(fr(t))}</div></li>`).join('')}</ul></details>
+    ${choisi !== null ? '<button class="pilule retour" id="suivre">↩ Revenir au moment présent</button>' : ''}`;
+  const b = $('#suivre'); if (b) b.addEventListener('click', () => { choisi = null; });
+}
+function choisir(i, forcer) { choisi = (choisi === i && !forcer) ? null : i; }
+
+/* ---------- mise à jour continue ---------- */
+function rafraichir() {
+  const f = Math.min(1, Math.max(0, (T - D.t0) / (D.t1 - D.t0)));
+  const aN = f * 360 + 90;
+  $('#aiguille').setAttribute('transform', `rotate(${aN.toFixed(3)})`);
+
+  let ici = D.heures.findIndex(x => x.d <= T && T < x.f);
+  D.heures.forEach((x, i) => {
+    const s = vues.segs[i], passe = x.f <= T;
+    s.classList.toggle('passe', passe); s.classList.toggle('ici', i === ici); s.classList.toggle('choisi', i === choisi);
+    if (vues.glyphes[i]) vues.glyphes[i].classList.toggle('passe', passe);
+    const c = vues.cases[i];
+    if (c) { c.classList.toggle('passe', passe); c.classList.toggle('choisi', i === choisi); }
+  });
+  vues.ici.style.left = (f * 100) + '%';
+
+  /* coeur */
+  maj(vues.cDate, D.jour_nom.toUpperCase() + ' ' + new Date(D.date + 'T12:00:00').toLocaleDateString('fr-FR', {day:'numeric', month:'long'}).toUpperCase());
+  maj(vues.cHeure, hms(T));
+  if (ici >= 0) {
+    const x = D.heures[ici], d = DIEUX[x.pl], suiv = D.heures[ici + 1];
+    const coul = {fav:'#3fdc9f', neu:'#aab2e6', evi:'#ff5f72'}[x.q];
+    const r = Math.max(0, Math.floor((x.f - T) / 1000)), mn = Math.floor(r / 60), sc = String(r % 60).padStart(2, '0');
+    if (expert) {
+      maj(vues.cGlyphe, d.g + V); vues.cGlyphe.setAttribute('fill', d.c);
+      maj(vues.cDieu, 'Heure de ' + d.dieu); vues.cDieu.setAttribute('fill', '#e8c77c');
+      maj(vues.cEtat, `${nom(x.pl)} · ${MOT[x.q]} ${signe(x.tot)}`); vues.cEtat.setAttribute('fill', coul);
+      maj(vues.cSuite, suiv ? `puis ${DIEUX[suiv.pl].g + V} ${DIEUX[suiv.pl].dieu} dans ${mn} min ${sc} s` : `fin dans ${mn} min ${sc} s`);
+    } else {
+      const a = ACTIV[x.pl], n = prochainBon(ici);
+      maj(vues.cGlyphe, a.i);
+      maj(vues.cDieu, MOT[x.q].toUpperCase()); vues.cDieu.setAttribute('fill', coul);
+      maj(vues.cEtat, a.t); vues.cEtat.setAttribute('fill', '#f1ead8');
+      maj(vues.cSuite, x.q === 'fav' ? `Profites-en : encore ${mn} min ${sc} s` : n ? `Prochain bon moment : ${hm(n.d)}` : 'Plus de bon moment aujourd\'hui');
+    }
+  }
+  fiche(choisi !== null ? choisi : ici, choisi === null);
+
+  /* ciel : le zodiaque tourne pour que le Soleil soit sur l'aiguille */
+  const rot = aN + lon('Soleil', f);
+  $('#zodiaque').setAttribute('transform', `rotate(${rot.toFixed(3)})`);
+  vues.signes.forEach(t => t.setAttribute('transform', `translate(${t._xy[0].toFixed(1)} ${t._xy[1].toFixed(1)}) rotate(${(-rot).toFixed(2)})`));
+  const ordre = Object.keys(D.planetes).map(p => [p, lon(p, f)]).sort((a, b) => a[1] - b[1]);
+  let prec = null, niv = 0;
+  ordre.forEach(([p, l], k) => {
+    const dernier = k === ordre.length - 1 && Math.abs(w180(ordre[0][1] - l)) < 9 ? 1 : 0;
+    niv = (prec !== null && Math.abs(w180(l - prec)) < 9) ? (niv + 1) % 3 : dernier;
+    prec = l;
+    const a = rot - l, v = vues.astres[p], [x, y] = pt(a, R.orbite[niv]), [fx, fy] = pt(a, R.z1);
+    v.l = l;
+    v.corps.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    v.fil.setAttribute('x1', fx.toFixed(1)); v.fil.setAttribute('y1', fy.toFixed(1)); v.fil.setAttribute('x2', x.toFixed(1)); v.fil.setAttribute('y2', y.toFixed(1));
+  });
+
+  /* lune */
+  const lL = lon('Lune', f), elong = n360(lL - lon('Soleil', f));
+  const cleL = Math.round(elong * 2);
+  if (vues.cleLune !== cleL) {
+    vues.cleLune = cleL;
+    dessineLune(vues.astres.Lune.lune, 12, elong);
+    dessineLune($('#luneGrande'), 27, elong);
+    const pct = Math.round((1 - Math.cos(rad(elong))) / 2 * 100);
+    $('#luneTexte').innerHTML = `<b>${PHASES[Math.floor(n360(elong + 22.5) / 45)]}</b>Éclairée à ${pct} %. ` +
+      (elong < 180 ? 'Elle grandit : bonne période pour commencer des choses.' : 'Elle diminue : bonne période pour finir, trier, alléger.') +
+      (expert ? ` En ${position(lL).split(' ').slice(1).join(' ')} (${Math.floor(lL % 30)}°).` : '') +
+      (D.voc.length ? `<br>En pause de ${D.voc.map(v => hm(Math.max(v.a, D.t0)) + ' à ' + hm(Math.min(v.b, D.t1))).join(', ')} : rien d'important à lancer.` : '<br>Pas de pause aujourd\'hui.');
+  }
+
+  /* curseur + ambiance */
+  const minutes = minutesLocales(T);
+  if (!glisse) $('#temps').value = minutes;
+  const m = 50 * 60e3;
+  const aura = Math.abs(T - D.lever) < m ? 'rgba(255,140,130,.34)' : Math.abs(T - D.coucher) < m ? 'rgba(255,150,70,.36)'
+             : (T > D.lever && T < D.coucher) ? 'rgba(90,160,255,.30)' : 'rgba(60,60,190,.26)';
+  if (vues.aura !== aura) { vues.aura = aura; document.documentElement.style.setProperty('--aura', aura); }
+  const bd = $('#direct');
+  bd.classList.toggle('off', !direct);
+  maj(bd.lastElementChild, direct ? 'EN DIRECT' : defile ? 'EN ACCÉLÉRÉ' : '↩ REVENIR AU DIRECT');
+  $('#defiler').classList.toggle('actif', !!defile);
+  maj($('#defiler'), defile ? '■ Arrêter' : '▶ Voir la journée défiler');
+}
+
+/* ---------- données ---------- */
+// La dernière demande gagne : une réponse arrivée après une demande plus récente est ignorée.
+// D n'est remplacé que si la roue a pu être construite avec les nouvelles données.
+let demande = 0, voulu = null, essais = 0, relance = null, prochainEssai = 0, demarre = false, toastAction = null;
+const DELAIS = [2, 5, 15, 30, 60];                  // secondes entre deux essais automatiques
+async function charger(date, auto, reessai) {      // reessai : ce que fait le bouton « Réessayer » (par défaut, recharger ce jour)
+  const n = ++demande;
+  voulu = date; charge = true;
+  clearTimeout(relance);
+  try {
+    let r, d = null;
+    try { r = await fetch('/api/jour' + (date ? '?date=' + encodeURIComponent(date) : '')); }
+    catch (e) { throw new Error('Le serveur ne répond pas : l\'application est peut-être fermée.'); }
+    try { d = await r.json(); } catch (e) {}
+    if (n !== demande) return false;
+    if (!r.ok || !d || typeof d !== 'object' || 'erreur' in d) throw Object.assign(new Error((d && d.erreur) || `Réponse inattendue du serveur (code ${r.status}).`), {code: r.status});
+    const avant = [D, choisi, TZ];
+    D = d; choisi = null; vues.cleLune = null; TZ = D.fuseau || TZ_PC;
+    try { construire(); }
+    catch (e) {                                     // on remet le jour précédent tel quel
+      [D, choisi, TZ] = avant; vues.cleLune = null;
+      if (D) try { construire(); } catch (e2) {}
+      throw e;
+    }
+    essais = 0; prochainEssai = 0;
+    $('#toast').classList.remove('on');
+    $('#charge').classList.remove('erreur'); $('#charge').classList.add('fini');
+    if (!demarre) { demarre = true; demarrer(); }
+    return true;
+  } catch (e) {
+    if (n !== demande) return false;
+    if (e.code === 409) { bienvenue(); return false; }   // aucun profil encore : on accueille la personne
+    console.error(e);
+    echec(e.message || String(e), auto, reessai || (() => charger(date, auto)));
+    return false;
+  } finally {
+    if (n === demande) { charge = false; voulu = null; }
+  }
+}
+function bienvenue() {                              // premier lancement : la fiche « Bienvenue » remplace l'écran de chargement
+  $('#charge').classList.remove('erreur'); $('#charge').classList.add('fini');
+  const ouvrir = () => { if (typeof Profils !== 'undefined' && Profils.bienvenue) Profils.bienvenue(); else setTimeout(ouvrir, 100); };
+  ouvrir();
+}
+function echec(msg, auto, reessai) {
+  const delai = DELAIS[Math.min(essais, DELAIS.length - 1)];
+  essais++;
+  if (!D) {                                         // rien d'affiché : message, bouton, et nouvel essai automatique
+    $('#cMsg').textContent = msg;
+    $('#cAuto').textContent = `Nouvel essai automatique dans ${delai} s.`;
+    $('#cProfil').hidden = !annexe('Profils');
+    $('#charge').classList.remove('fini'); $('#charge').classList.add('erreur');
+    relance = setTimeout(() => charger(D ? dateLocale(Date.now()) : null, true), delai * 1000);
+  } else {                                          // on garde le jour affiché, avec un message discret
+    if (auto) prochainEssai = Date.now() + delai * 1000;
+    toast('Ce jour n\'a pas pu être affiché : ' + msg, reessai);
+  }
+}
+function toast(msg, action) {
+  $('#tMsg').textContent = msg; toastAction = action || null;
+  $('#tEssai').hidden = !action; $('#toast').classList.add('on');
+}
+$('#tEssai').onclick = () => { $('#toast').classList.remove('on'); if (toastAction) toastAction(); };
+$('#tFermer').onclick = () => $('#toast').classList.remove('on');
+$('#cEssai').onclick = () => charger(D ? dateLocale(Date.now()) : null, true);
+$('#cProfil').onclick = () => { const p = annexe('Profils'); if (p) p.menu(); };
+function enDirect() {
+  direct = true; defile = null; T = Date.now();
+  const auj = dateLocale(T);
+  if (!D || D.date !== auj || (voulu && voulu !== auj)) charger(auj);
+}
+async function changerJour(n) {
+  if (!D) return;
+  return allerA(jourPlus(voulu || D.date, n), minutesLocales(T));      // à partir du jour demandé en dernier, à la même heure
+}
+async function allerA(cible, min) {                 // affiche le jour « cible » à la même heure (min : minutes depuis minuit)
+  defile = null;
+  if (!await charger(cible, false, () => allerA(cible, min))) return;
+  if (cible === dateLocale(Date.now())) { direct = true; return; }
+  direct = false;
+  T = instantLocal(D.date, Math.floor(min / 60), min % 60);
+}
+$('#hier').onclick = () => changerJour(-1);
+$('#demain').onclick = () => changerJour(1);
+$('#direct').onclick = enDirect;
+$('#defiler').onclick = () => { if (defile) { enDirect(); } else { direct = false; choisi = null; defile = performance.now(); } };
+const curseur = $('#temps');
+curseur.addEventListener('input', () => {
+  if (!D) return;
+  glisse = true; direct = false; defile = null;
+  T = Math.min(D.t1 - 1, Math.max(D.t0, instantLocal(D.date, Math.floor(curseur.value / 60), curseur.value % 60)));
+});
+curseur.addEventListener('change', () => glisse = false);
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const P = annexe('Profils');
+  if (e.key === 'Escape') {                         // Échap ferme d'abord ce qui est ouvert par-dessus la page
+    if (P && P.fermer()) { e.preventDefault(); return; }
+    if (pas >= 0) { guide(-1); return; }
+  }
+  if (e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
+  if (P && P.ouvert()) return;
+  if (e.key === 'ArrowLeft') changerJour(-1); else if (e.key === 'ArrowRight') changerJour(1); else if (e.key === 'Escape') enDirect();
+});
+
+/* ---------- fond NASA ---------- */
+let nasa = null;
+let nasaVoulu = false, nasaDemande = null;          // l'ambiance « Photo NASA du jour » est choisie (fond.js) ; demande en cours
+async function fondNasa(actif) {
+  nasaVoulu = actif;
+  const base = 'Éphémérides VSOP87 / ELP (astronomy-engine), calculées dans le téléphone · le zodiaque tourne avec le ciel : en haut, ce qui culmine';
+  if (!actif) { $('#nasa').classList.remove('on'); $('#credit').textContent = base; return; }
+  try {
+    if (!nasa || !nasa.ok) {                         // un échec n'est pas gardé : on réessaie au prochain choix ; une seule demande à la fois
+      if (!nasaDemande) nasaDemande = fetch('/api/nasa').then(r => r.json()).finally(() => { nasaDemande = null; });
+      nasa = await nasaDemande;
+    }
+    if (!nasaVoulu) return;
+    if (!nasa || !nasa.ok || !Array.isArray(nasa.urls)) throw 0;
+    const essai = i => {
+      if (i >= nasa.urls.length) { if (nasaVoulu) $('#credit').textContent = base + ' · image NASA indisponible'; return; }
+      const im = new Image();
+      im.onload = () => { if (!nasaVoulu) return;
+                          $('#nasa').style.backgroundImage = `url("${nasa.urls[i]}")`; $('#nasa').classList.add('on');
+                          $('#credit').textContent = `Fond : « ${nasa.titre} » — ${nasa.credit} · ${nasa.source} · éphémérides NASA JPL DE421`; };
+      im.onerror = () => essai(i + 1);
+      im.src = nasa.urls[i];
+    };
+    essai(0);
+  } catch (e) { if (nasaVoulu) $('#credit').textContent = base + ' · image NASA indisponible'; }
+}
+
+/* ---------- mode simple / expert ---------- */
+$('#mode').onclick = () => { expert = !expert; memoire.ecrire('mode', expert ? 'expert' : 'simple'); vues.cleLune = null; construire(); vues.cleLune = null; };
+
+/* ---------- guide visuel ---------- */
+function cercle(r, x = 0, y = 0) {      // zone ronde de la roue, convertie en pixels écran
+  const m = $('#roue').getScreenCTM(), k = m.a;
+  return {left: m.e + (x - r) * k, top: m.f + (y - r) * k, width: 2 * r * k, height: 2 * r * k, right: m.e + (x + r) * k, bottom: m.f + (y + r) * k};
+}
+const ETAPES = [
+  [() => cercle(R.coeur), true, 'Le conseil du moment', 'Au centre : l\'heure qu\'il est, et ce que tu peux faire maintenant. « Propice », « Neutre » ou « À éviter ».'],
+  [() => cercle(20, ...pt(angleT(T), (R.b0 + R.b1) / 2)), true, 'Le petit Soleil', 'Il fait le tour du cadran en 24 heures. Minuit est en bas, midi est en haut. Là où il se trouve, c\'est maintenant.'],
+  [() => cercle(R.h + 16), true, 'Les parts de la journée', 'Chaque part dure environ une heure. Vert : vas-y. Gris : normal. Rouge : attends. Le petit dessin dit à quoi sert ce moment. Clique une part pour en savoir plus.'],
+  ['#fiche', false, 'L\'explication', 'Ici, tout est dit en mots simples : à quoi sert ce moment, et pourquoi il est bon ou non pour toi.'],
+  ['#frise', false, 'Ta journée en ligne', 'La même chose, à plat, de minuit à minuit. Les cases vertes sont tes bons moments. Le trait blanc, c\'est maintenant.'],
+  ['#temps', false, 'Voyage dans la journée', 'Fais glisser ce bouton pour voir une autre heure. Le bouton « En direct », en haut, te ramène à maintenant.'],
+  ['#mode', false, 'Pour aller plus loin', 'Le mode Expert ajoute le zodiaque, les planètes et le calcul détaillé. Le bouton « ? » relance ce guide.'],
+];
+let pas = -1;
+function guide(n) {
+  pas = n;
+  const g = $('#guide');
+  if (n < 0 || n >= ETAPES.length) { g.classList.remove('on'); pas = -1; memoire.ecrire('guideVu', '1'); return; }
+  g.classList.add('on');
+  if (typeof ETAPES[n][0] === 'string') $(ETAPES[n][0]).scrollIntoView({block:'nearest'});
+  placer();
+}
+function placer() {
+  if (pas < 0 || !D) return;
+  const [sel, rond, titre, texte] = ETAPES[pas], n = pas;
+  let r;
+  try { r = typeof sel === 'function' ? sel() : $(sel).getBoundingClientRect(); } catch (e) { return; }   // roue cachée (autre onglet)
+  const m = 8, trou = $('#gTrou'), b = $('#gBulle');
+  Object.assign(trou.style, {left:(r.left - m) + 'px', top:(r.top - m) + 'px', width:(r.width + 2 * m) + 'px', height:(r.height + 2 * m) + 'px', borderRadius: rond ? '50%' : '18px'});
+  $('#gTitre').textContent = titre; $('#gTexte').textContent = texte;
+  $('#gPas').textContent = (n + 1) + ' / ' + ETAPES.length;
+  $('#gSuite').textContent = n === ETAPES.length - 1 ? 'Terminer' : 'Suivant';
+  const bw = b.offsetWidth, bh = b.offsetHeight, borne = (v, max) => Math.max(12, Math.min(v, max));
+  let x, y;
+  if (r.right + bw + 30 < innerWidth) { x = r.right + 22; y = r.top + r.height / 2 - bh / 2; }
+  else if (r.left - bw - 30 > 0) { x = r.left - bw - 22; y = r.top + r.height / 2 - bh / 2; }
+  else { x = r.left + r.width / 2 - bw / 2; y = r.bottom + bh + 30 < innerHeight ? r.bottom + 20 : r.top - bh - 20; }
+  b.style.left = borne(x, innerWidth - bw - 12) + 'px'; b.style.top = borne(y, innerHeight - bh - 12) + 'px';
+}
+$('#gSuite').onclick = () => guide(pas + 1);
+$('#gPasser').onclick = () => guide(-1);
+$('#aide').onclick = () => guide(0);
+setInterval(placer, 400);
+
+/* ---------- ciel étoilé : voir fond.js (nébuleuse animée, étoiles, ambiances) ---------- */
+
+/* ---------- boucle ---------- */
+// L'affichage n'est réécrit que si la seconde affichée (ou l'état) change : une fois par seconde en direct,
+// à chaque image en accéléré. Rien n'est réécrit quand un autre onglet est ouvert ; le ciel étoilé se fige alors.
+let cleImage = '', dernierBug = '';
+function image(t) {
+  try {
+    if (D) {
+      if (direct) {
+        T = Date.now();
+        const auj = dateLocale(T);                  // minuit passé (jours de 23 h ou 25 h compris)
+        if (auj !== D.date && !charge && Date.now() >= prochainEssai) charger(auj, true);
+      } else if (defile) {
+        T = D.t0 + (t - defile) / DUREE_DEFILE * (D.t1 - D.t0);
+        if (T >= D.t1) enDirect();
+      }
+      if (horlogeVisible()) {
+        const k = [Math.floor(T / 1000), choisi, direct, !!defile, expert, gen].join('|');
+        if (k !== cleImage) { cleImage = k; rafraichir(); }
+      }
+    }
+  } catch (e) {
+    const m = String(e && e.stack || e);
+    if (m !== dernierBug) { dernierBug = m; console.error(e); }
+  } finally { requestAnimationFrame(image); }
+}
+function demarrer() {                               // une seule fois, quand le premier jour est affiché
+  const q = new URLSearchParams(location.search);
+  if (q.has('guide') ? q.get('guide') !== '0' : memoire.lire('guideVu', '0') !== '1')
+    setTimeout(() => { if (horlogeVisible()) guide(q.has('pas') ? +q.get('pas') : 0); }, 1200);
+}
+setInterval(() => fetch('/api/ping').catch(() => {}), 10000);
+addEventListener('pagehide', () => { try { navigator.sendBeacon('/api/au-revoir', ''); } catch (e) {} });   // fenêtre fermée : le serveur s'arrêtera
+fetch('/api/ping').catch(() => {});
+requestAnimationFrame(image);
+charger(null, true);                                 // aujourd'hui, à l'heure de la personne : le serveur le sait
+</script>
+<script src="pratiques.js"></script>
+<script src="duo.js"></script>
+<script src="profils.js"></script>
+<script src="confort.js"></script>
+<script src="fond.js"></script>
+<script src="voyage.js"></script>
+</body></html>
