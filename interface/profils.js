@@ -31,12 +31,12 @@ const Profils = (() => {
   function heureEte(tz, date, dec) {
     try { const a = +date.slice(0, 4); return dec > Math.min(off(tz, Date.UTC(a, 0, 1, 12)), off(tz, Date.UTC(a, 6, 1, 12))); } catch (e) { return false; }
   }
-  function ecartTxt(tz) {                            // « 8 h d'avance sur ce téléphone », '' si même heure (null : fuseau inconnu)
+  function ecartTxt(tz) {                            // « 8 h d'avance sur ce PC », '' si même heure (null : fuseau inconnu)
     try {
       const t = Date.now(), e = off(tz, t) - off(TZ_PC, t);
       if (!e) return '';
       const a = Math.abs(e), h = Math.floor(a / 60), m = a % 60;
-      return (h ? h + ' h' : '') + (m ? (h ? ' ' : '') + m + ' min' : '') + (e > 0 ? ' d\'avance' : ' de retard') + ' sur ce téléphone';
+      return (h ? h + ' h' : '') + (m ? (h ? ' ' : '') + m + ' min' : '') + (e > 0 ? ' d\'avance' : ' de retard') + ' sur ce PC';
     } catch (e) { return null; }
   }
   async function api(url, corps) {
@@ -174,7 +174,7 @@ const Profils = (() => {
     voile.innerHTML = `<form class="pfiche" role="dialog" aria-modal="true" aria-labelledby="pTitre" novalidate autocomplete="off">
       ${bienvenue ? '' : '<button type="button" class="pfermer" data-op="annuler" title="Fermer" aria-label="Fermer">✕</button>'}
       <h2 id="pTitre">${bienvenue ? 'BIENVENUE DANS L\'HORLOGE PLANÉTAIRE' : p ? 'MODIFIER LE PROFIL' : 'AJOUTER UNE PERSONNE'}</h2>
-      <p class="pintro">${bienvenue ? 'Pour commencer, indique tes informations de naissance : tout est calculé pour toi à partir d\'elles (thème, heures, tirages…). Tu pourras ensuite ajouter tes proches, où qu\'ils vivent dans le monde. ' : ''}Ces données servent à calculer le thème de naissance et tout le reste. Elles restent sur ce téléphone.</p>
+      <p class="pintro">${bienvenue ? 'Pour commencer, indique tes informations de naissance : tout est calculé pour toi à partir d\'elles (thème, heures, tirages…). Tu pourras ensuite ajouter tes proches, où qu\'ils vivent dans le monde. ' : ''}Ces données servent à calculer le thème de naissance et tout le reste. Elles restent sur ce PC.</p>
       <div class="pligne">
         <label class="pchamp"><span>Prénom(s)</span><input type="text" name="prenoms" maxlength="80" placeholder="Tous, comme à l'état civil"></label>
         <label class="pchamp"><span>Nom de naissance <small>facultatif, pour les Nombres</small></span><input type="text" name="nom" maxlength="80"></label>

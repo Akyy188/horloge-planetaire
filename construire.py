@@ -1,17 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Construit la version iPhone (dossier site/) a partir de l'interface de la version PC.
-La page et ses CSS/JS sont copies tels quels depuis le dossier PC (une seule source pour l'interface) ;
-on y ajoute le moteur de calcul JavaScript, le mode voyage, la mise hors connexion et les icones.
-Usage : python construire.py"""
-import re, json, shutil, hashlib
+"""Construit la version iPhone (dossier site/) a partir de interface/ (copie de l'interface de la version PC).
+On y ajoute le moteur de calcul JavaScript, le mode voyage, la mise hors connexion et les icones.
+Usage : python construire.py              (sur le PC ou sur GitHub, a chaque envoi)
+        python construire.py --depuis-pc  (recopie d'abord l'interface du PC dans interface/ : ecrase les changements faits ici)
+        python construire.py --vers-pc    (recopie interface/ dans l'application PC, avec sauvegarde)"""
+import re, sys, json, shutil, hashlib, datetime
 from pathlib import Path
 from PIL import Image
 
 PC = Path(r'C:\Users\guill\.claude\skills\crypto\astro')
 ICI = Path(__file__).parent
+SRC = ICI / 'interface'
 SITE = ICI / 'site'
 INTERFACE = ['pratiques.js', 'pratiques.css', 'profils.js', 'profils.css', 'duo.js', 'duo.css',
-             'confort.js', 'confort.css', 'fond.js', 'fond.css']
+             'confort.js', 'confort.css', 'fond.js', 'fond.css', 'textes.js']
+PAGE_PC = ['horloge_app.html', 'horloge.ico'] + INTERFACE
 NOTRE = {'serveur.js': 'src/serveur.js', 'importer.js': 'src/importer.js', 'voyage.js': 'src/voyage.js',
          'mobile.css': 'src/mobile.css', 'astronomy.js': 'vendor/astronomy.browser.min.js'}
 def interdit():
@@ -26,15 +29,29 @@ def interdit():
     return [x for x in out if x and len(str(x)) >= 4]
 INTERDIT = interdit()
 
+if '--depuis-pc' in sys.argv:
+    for f in PAGE_PC:
+        if (PC / f).exists():
+            shutil.copy2(PC / f, SRC / f)
+    print('interface/ recopiee depuis le PC')
+if '--vers-pc' in sys.argv:
+    sauve = PC / ('sauvegarde_' + datetime.date.today().isoformat())
+    sauve.mkdir(exist_ok=True)
+    for f in PAGE_PC:
+        if (PC / f).exists():
+            shutil.copy2(PC / f, sauve / f)
+        shutil.copy2(SRC / f, PC / f)
+    print('interface/ recopiee dans l application PC (ancienne version dans %s)' % sauve.name)
+
 if SITE.exists():
     shutil.rmtree(SITE)
 SITE.mkdir()
 for f in INTERFACE:
-    shutil.copy2(PC / f, SITE / f)
+    shutil.copy2(SRC / f, SITE / f)
 for dest, src in NOTRE.items():
     shutil.copy2(ICI / src, SITE / dest)
 
-page = (PC / 'horloge_app.html').read_text(encoding='utf-8')
+page = (SRC / 'horloge_app.html').read_text(encoding='utf-8')
 page = re.sub(r'(src|href)="/(?!/)', r'\1="', page)                       # chemins relatifs (GitHub Pages)
 page = page.replace('<link rel="icon" href="horloge.ico?v=2">', '<link rel="icon" href="icone-192.png">')
 page = page.replace('content="width=device-width,initial-scale=1"', 'content="width=device-width,initial-scale=1,viewport-fit=cover"')
@@ -57,7 +74,7 @@ for besoin in ('serveur.js', 'voyage.js', 'manifest.json', 'mobile.css'):
     assert besoin in page, besoin
 (SITE / 'index.html').write_text(page, encoding='utf-8')
 
-ico = Image.open(PC / 'horloge.ico')
+ico = Image.open(SRC / 'horloge.ico')
 ico.size = (256, 256)
 ico = ico.convert('RGBA')
 for n in (180, 192, 512):
