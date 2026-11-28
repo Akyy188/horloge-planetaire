@@ -76,6 +76,33 @@
   const v = voyage();
   if (v && v.actif) activer(true).then(change => { if (change) recharger(); }).catch(() => {});
 
+  /* ---------- profils du PC : passer de Safari à l'app de l'écran d'accueil (mémoires séparées sur iPhone) ---------- */
+  const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  function bandeau(html, actions) {
+    const b = document.createElement('div');
+    b.id = 'bandeau';
+    b.innerHTML = html;
+    for (const [txt, f] of actions) { const x = document.createElement('button'); x.className = 'pilule'; x.textContent = txt; x.onclick = () => f(b, x); b.appendChild(x); }
+    document.body.appendChild(b);
+  }
+  let importe = null;
+  try { importe = sessionStorage.getItem('hp:importe'); } catch (e) {}
+  if (importe && !app) {
+    bandeau(`<b>Profils importés ✓</b><span>Pour les avoir aussi dans l'app : ① touche <i>Copier pour l'app</i> ② bouton Partager ⬆ › <i>Sur l'écran d'accueil</i> ③ ouvre l'app et touche <i>Coller mes profils</i>.</span>`,
+      [["Copier pour l'app", (b, x) => navigator.clipboard.writeText('HORLOGE:' + importe).then(() => { x.textContent = 'Copié ✓'; }, () => prompt('Copie ce code :', 'HORLOGE:' + importe))],
+       ['✕', b => { b.remove(); try { sessionStorage.removeItem('hp:importe'); } catch (e) {} }]]);
+  } else if (!S.lireProfils().profils.length) {
+    bandeau(`<b>Tes profils sont sur le PC ?</b><span>Scanne le QR code du PC avec l'appareil photo${app ? ", touche <i>Copier pour l'app</i> dans Safari, puis reviens ici" : ''}. Sinon, crée ton profil ci-dessous.</span>`,
+      [['📥 Coller mes profils', async () => {
+        let t = '';
+        try { t = await navigator.clipboard.readText(); } catch (e) {}
+        if (!/HORLOGE:/.test(t)) t = prompt('Colle ici le code copié depuis Safari :') || '';
+        const m = t.match(/HORLOGE:([A-Za-z0-9_-]+)/) || t.match(/#import=([A-Za-z0-9_-]+)/);
+        if (!m) { if (t) alert('Ce texte ne contient pas de code de profils.'); return; }
+        if (S.importer(m[1])) recharger();
+      }], ['✕', b => b.remove()]]);
+  }
+
   /* ---------- hors connexion ---------- */
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

@@ -5,10 +5,10 @@
   const S = window.HorlogeServeur, CLE = S.CLE;
   const ecrire = (k, v) => { try { S.ecrireCle(k, v); } catch (e) { alert(e.message); } };
   /* ---------- import des profils depuis le PC (QR code) : #import=<données> ---------- */
-  function importer() {
-    const m = location.hash.match(/^#import=([A-Za-z0-9_-]+)$/);
+  function importer(code) {
+    let m = code ? [null, code] : location.hash.match(/^#import=([A-Za-z0-9_-]+)$/);
     if (!m) return false;
-    history.replaceState(null, '', location.pathname + location.search);    // les données quittent l'adresse tout de suite
+    if (!code) history.replaceState(null, '', location.pathname + location.search);    // les données quittent l'adresse tout de suite
     let d;
     try {
       const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
@@ -22,8 +22,10 @@
     if (d.origine) ecrire(CLE.origine, d.origine);
     if (Array.isArray(d.journal)) ecrire(CLE.journal, d.journal);
     S.viderCache();
+    try { sessionStorage.setItem('hp:importe', m[1]); } catch (e) {}     // pour le bandeau « Copier pour l'app »
     alert(`Profils importés : ${noms}.`);
     return true;
   }
   importer();
+  S.importer = importer;
 })();

@@ -1,5 +1,5 @@
 /* Horloge planétaire — mise hors connexion. VERSION est remplacée à chaque construction. */
-const VERSION = 'horloge-79782e745d';
+const VERSION = 'horloge-5857c03ba1';
 const FICHIERS = ["./", "astronomy.js", "confort.css", "confort.js", "duo.css", "duo.js", "fond.css", "fond.js", "icone-180.png", "icone-192.png", "icone-512.png", "importer.js", "index.html", "manifest.json", "mobile.css", "pratiques.css", "pratiques.js", "profils.css", "profils.js", "serveur.js", "voyage.js"];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
