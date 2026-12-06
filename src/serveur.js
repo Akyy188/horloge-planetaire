@@ -336,7 +336,8 @@
   function scoreHeure(planete, jd, natal, roles, lat, lon) {
     const pos = longitudes(jd, [planete]);
     const diurne = secteDiurne(jd, lat, lon);
-    const [dig, tags] = dignites(planete, pos[planete], diurne);
+    let [dig, tags] = dignites(planete, pos[planete], diurne);
+    if (tags.includes('peregrine')) dig += 5;   // horloge : « sans dignite » compte 0 (exil et chute restent penalises) -- comme horloge.py
     const detail = [[`Dignite du jour (${signeNb(dig)} : ${tags.join(', ')})`, Math.max(-3, Math.min(3, Math.round(dig / 3)))]];
     const [r, txt] = roles[planete];
     detail.push(['Role natal : ' + txt, r]);
