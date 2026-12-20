@@ -333,12 +333,38 @@
     return det;
   }
   const signeNb = x => (x >= 0 ? '+' : '') + x;
+  // Dignites accidentelles (Lilly, CA p. 115), « l'etat normal compte 0 » -- comme horloge.py (20/12/2026)
+  const MOYEN_JOUR = {Saturne: 2 / 60 + 1 / 3600, Jupiter: 4 / 60 + 59 / 3600, Mars: 31 / 60 + 27 / 3600,
+    Soleil: 59 / 60 + 8 / 3600, Venus: 59 / 60 + 8 / 3600, Mercure: 59 / 60 + 8 / 3600, Lune: 13 + 10 / 60 + 36 / 3600};
+  function dignitesAccidentelles(planete, jd) {
+    const noms = [planete, 'Soleil'];
+    const p0 = longitudes(jd - 0.5, noms), p1 = longitudes(jd + 0.5, noms), p = longitudes(jd, noms);
+    const v = wrap180(p1[planete] - p0[planete]);
+    const out = [];
+    if (planete !== 'Soleil' && planete !== 'Lune' && v < 0) out.push(['rétrograde', -5]);
+    out.push(Math.abs(v) > MOYEN_JOUR[planete] ? ['rapide', 2] : ['lente', -2]);
+    if (planete !== 'Soleil') {
+      const el = wrap180(p[planete] - p.Soleil), a = Math.abs(el);
+      if (a <= 17 / 60) out.push(['cazimi', 5]);
+      else if (a <= 8.5) out.push(['brûlée par le Soleil', -5]);
+      else if (a <= 17) out.push(['sous les rayons du Soleil', -4]);
+      const orientale = el < 0;
+      if (['Saturne', 'Jupiter', 'Mars'].includes(planete)) out.push(orientale ? ['orientale', 2] : ['occidentale', -2]);
+      else if (planete === 'Venus' || planete === 'Mercure') out.push(orientale ? ['orientale', -2] : ['occidentale', 2]);
+      else out.push(orientale ? ['décroissante', -2] : ['croissante', 2]);
+      if (planete === 'Lune' && n360(p.Lune) >= 195 && n360(p.Lune) < 225) out.push(['voie combuste', -2]);
+    }
+    return out;
+  }
   function scoreHeure(planete, jd, natal, roles, lat, lon) {
     const pos = longitudes(jd, [planete]);
     const diurne = secteDiurne(jd, lat, lon);
     let [dig, tags] = dignites(planete, pos[planete], diurne);
     if (tags.includes('peregrine')) dig += 5;   // horloge : « sans dignite » compte 0 (exil et chute restent penalises) -- comme horloge.py
     const detail = [[`Dignite du jour (${signeNb(dig)} : ${tags.join(', ')})`, Math.max(-3, Math.min(3, Math.round(dig / 3)))]];
+    const acc = dignitesAccidentelles(planete, jd), sAcc = acc.reduce((t, x) => t + x[1], 0);
+    detail.push([`Dignites accidentelles (${signeNb(sAcc)} : ${acc.map(x => x[0] + ' ' + signeNb(x[1])).join(', ')})`,
+      Math.max(-2, Math.min(2, Math.round(sAcc / 3)))]);
     const [r, txt] = roles[planete];
     detail.push(['Role natal : ' + txt, r]);
     const orbe = ORBE_TRANSIT[planete];
