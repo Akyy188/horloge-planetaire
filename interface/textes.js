@@ -2,6 +2,8 @@
  * But : que deux heures d'une même planète ne disent pas la même chose. Le choix d'un texte dépend du jour et de l'heure
  * (même heure = même texte, l'heure suivante ou le lendemain = un autre).
  * Chaque ajout doit rester fidèle à sa source : pas d'invention présentée comme de la tradition.
+ * Ton (décidé avec le propriétaire le 22/12/2026) : la roue propose, la personne décide. Jamais d'ordre ni de peur
+ * (pas de « évite », « attends », « ne décide rien », « mauvais moment ») : on dit à quoi faire plus attention.
  * Sources principales :
  *  - Clavicule de Salomon, livre I, ch. 2 (trad. S. L. MacGregor Mathers, 1889) : à quoi servent les heures de chaque planète.
  *  - W. Lilly, Christian Astrology (1647) ; G. Bonatti, Liber astronomiae, traité des élections (XIIIe s.).
@@ -99,9 +101,9 @@ window.TEXTES = (function () {
     neu: ['Moment ordinaire : tu peux {v}, sans coup de pouce particulier.', 'Heure tranquille, ni aide ni frein : {v} reste possible.',
       'Rien de spécial dans le ciel : avance à ton rythme.', 'Heure neutre : bonne pour l\'entretien, moins pour les grands débuts.',
       'Pas d\'élan particulier : fais ce qui est prévu, sans forcer.'],
-    evi: ['Mauvais moment pour lancer quelque chose d\'important.', 'Heure à contre-courant : remets les décisions importantes.',
-      'Le ciel freine : fais le simple, garde l\'important pour plus tard.', 'Heure délicate : observe, prépare, mais ne t\'engage pas.',
-      'Mieux vaut laisser passer cette heure avant de trancher.'],
+    evi: ['Si c\'est important pour toi, vas-y, en prenant un peu plus de soin.', 'La tradition voit cette heure à contre-courant : avance à ton rythme.',
+      'Heure plus exigeante : une chose à la fois, avec soin.', 'Heure délicate selon la tradition : prépare bien, puis fais confiance à ton jugement.',
+      'Une décision à prendre ? Relis-la une fois de plus, puis tranche.'],
   };
   const NUANCE = {
     Soleil: {fav: ['Ta présence compte : montre-toi, on te remarquera.', 'Bon pour parler à quelqu\'un qui a du pouvoir.'],
@@ -109,15 +111,15 @@ window.TEXTES = (function () {
     Lune: {fav: ['Écoute ton ressenti, il est juste en ce moment.', 'Bon pour les proches, la maison, le soin.'],
       neu: ['Suis ta routine, elle te porte.'], evi: ['Humeur changeante et fatigue : ménage-toi.', 'Ne prends pas une impression pour une certitude.']},
     Mercure: {fav: ['Les mots viennent bien : écris, appelle, explique.', 'Bon pour apprendre vite et négocier.'],
-      neu: ['Relis avant d\'envoyer.'], evi: ['Risque d\'erreurs dans les papiers ou de messages mal compris : relis-toi.', 'Ne signe rien sans tout vérifier.']},
+      neu: ['Relis avant d\'envoyer.'], evi: ['Risque d\'erreurs dans les papiers ou de messages mal compris : relis-toi.', 'Avant de signer, vérifie une fois de plus.']},
     Venus: {fav: ['Les gens sont bien disposés : arrondis les angles, fais plaisir.', 'Bon pour la beauté, l\'art, les retrouvailles.'],
       neu: ['Un petit plaisir simple suffit.'], evi: ['Gare aux dépenses impulsives et aux malentendus affectifs.', 'Ne cherche pas à plaire à tout prix.']},
     Mars: {fav: ['L\'énergie est là : attaque ce qui fait peur.', 'Bon pour l\'effort physique et les décisions franches.'],
       neu: ['Dépense ton énergie dans le corps, pas dans les disputes.'], evi: ['Risque d\'impatience et de dispute : respire avant de répondre.', 'Prudence avec les outils, la route et les mots tranchants.']},
     Jupiter: {fav: ['Demande grand : la générosité circule.', 'Bon pour les démarches, l\'argent, les conseils d\'un sage.'],
-      neu: ['Reste ouvert, une bonne surprise n\'est pas exclue.'], evi: ['Gare à l\'excès de confiance : ne promets pas trop.', 'Évite d\'en faire trop, de manger ou dépenser trop.']},
+      neu: ['Reste ouvert, une bonne surprise n\'est pas exclue.'], evi: ['Gare à l\'excès de confiance : ne promets pas trop.', 'La juste mesure est ton alliée : ni trop, ni trop vite.']},
     Saturne: {fav: ['Bon pour ce qui doit durer : structure, engage-toi sur le long terme.', 'La patience paie maintenant.'],
-      neu: ['Range, trie, termine : c\'est déjà beaucoup.'], evi: ['Lenteurs et blocages : prévois de la marge.', 'Ne commence rien de neuf, finis plutôt ce qui traîne.']},
+      neu: ['Range, trie, termine : c\'est déjà beaucoup.'], evi: ['Lenteurs et blocages : prévois de la marge.', 'Heure idéale pour finir ce qui traîne. Du neuf ? Prévois de la marge.']},
   };
 
   /* ---------- exemples concrets (plusieurs listes par planète) ---------- */
@@ -173,7 +175,7 @@ window.TEXTES = (function () {
     conseil(x, a, cle, suite) {
       const q = x.q, base = un(BASE[q], cle + '|base').replace('{v}', a.v).replace('{v0}', a.v.replace(/ ou .*/, ''));
       const n = NUANCE[x.pl] && NUANCE[x.pl][q] ? ' ' + un(NUANCE[x.pl][q], cle + '|nuance') : '';
-      if (q === 'fav' && x.voc) return base.replace(/\.$/, '') + ', mais la Lune est en pause : évite de lancer du neuf.';
+      if (q === 'fav' && x.voc) return base.replace(/\.$/, '') + ', mais la Lune est en pause : pour du neuf, prévois un suivi.';
       return base + n + (q === 'fav' ? '' : suite);
     },
     /* remarques calculées pour cette heure précise (pas de hasard) */

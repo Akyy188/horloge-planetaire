@@ -202,7 +202,7 @@ const Duo = (() => {
   }
   const planetes = l => l.map(dePlanete).join(' puis ');
   const activite = pl => `${ACTIV[pl].i} ${ACTIV[pl].t.toLowerCase()}`;
-  const Q_TXT = {fav: 'favorable', neu: 'neutre', evi: 'à éviter'}, Q_DUO = {fav: 'bon pour vous deux', neu: 'neutre', evi: 'à éviter pour vous deux', del: "à éviter pour l'un de vous"};
+  const Q_TXT = {fav: 'favorable', neu: 'neutre', evi: 'avec attention'}, Q_DUO = {fav: 'bon pour vous deux', neu: 'neutre', evi: 'avec attention pour vous deux', del: "avec attention pour l'un de vous"};
   function frise(lignes, t0, t1) {         // lignes : [nom, [{d, f, q, titre}]]
     const pct = t => (t - t0) / (t1 - t0) * 100;
     const ici = O.estAujourdhui() && T >= t0 && T < t1 ? `<b class="dzici" style="left:${pct(T).toFixed(2)}%"></b>` : '';
@@ -224,7 +224,7 @@ const Duo = (() => {
     const seul = l => l.length === 1, h = l => (seul(l) ? 'heure ' : 'heures ') + planetes(l);
     const quoi = m => seul(m.as) && seul(m.bs) && m.as[0] === m.bs[0] ? `heure ${dePlanete(m.as[0])} pour vous deux · ${activite(m.as[0])}`
       : `${h(m.as)} pour toi${seul(m.as) ? ' (' + activite(m.as[0]) + ')' : ''}, ${planetes(m.bs)} pour ${pr}${seul(m.bs) ? ' (' + activite(m.bs[0]) + ')' : ''}`;
-    const mauvais = m => { const l = [...new Set([...m.as, ...m.bs])]; return `${seul(l) ? 'heure ' + dePlanete(l[0]) + ', peu favorable' : 'heures ' + l.map(dePlanete).join(' et ') + ', peu favorables'} pour vous deux : rien d'important ensemble`; };
+    const mauvais = m => { const l = [...new Set([...m.as, ...m.bs])]; return `${seul(l) ? 'heure ' + dePlanete(l[0]) + ', plus délicate' : 'heures ' + l.map(dePlanete).join(' et ') + ', plus délicates'} pour vous deux : prenez le temps de vous écouter`; };
     R.meilleur = bons[0] && !fauteDeMieux ? bons[0] : null;
     const villes = D.ville && jB.ville && D.ville !== jB.ville;
     const ailleurs = tzB && tzB !== TZ ? (() => { const e = decalageMin(Date.now(), tzB) - decalageMin(Date.now(), TZ), a = Math.abs(e);
@@ -233,9 +233,9 @@ const Duo = (() => {
       ${frise([['Toi', ligneDe(D)], [pr, ligneDe(jB)], ['Ensemble', commun]], D.t0, D.t1)}
       <div class="dzcols"><div><h3>${fauteDeMieux ? 'Faute de mieux, les moments les plus calmes' : 'Les meilleurs moments à deux'}</h3>
         ${bons.length ? `<ul class="coche oui">${bons.map(x => `<li><b>${hm(x.d)} – ${hm(x.f)}</b> : ${quoi(x)}</li>`).join('')}</ul>` : `<p class="vide">Aucune heure n'est bonne pour vous deux en même temps ce jour-là, entre 7 h et 23 h.</p>`}</div>
-        <div><h3>À éviter ensemble</h3>
-        ${pires.length ? `<ul class="coche non">${pires.map(m => `<li><b>${hm(m.d)} – ${hm(m.f)}</b> : ${mauvais(m)}</li>`).join('')}</ul>` : '<p class="vide">Aucune heure n\'est mauvaise pour vous deux à la fois.</p>'}</div></div>
-      <p class="note">Chaque heure est notée pour chacun de vous d'après son propre thème (comme dans l'onglet Horloge). Ligne « Ensemble » : vert, bon pour vous deux ; rouge, à éviter pour vous deux ; orange, à éviter pour l'un de vous.${villes ? ` Vos villes (${esc(D.ville)} et ${esc(jB.ville)}) n'ont pas le même lever de Soleil : vos heures sont décalées.` : ''}${ailleurs} Seules les heures entre 7 h et 23 h pour vous deux sont proposées, hors Lune en pause.</p></div>`;
+        <div><h3>À vivre avec attention</h3>
+        ${pires.length ? `<ul class="coche non">${pires.map(m => `<li><b>${hm(m.d)} – ${hm(m.f)}</b> : ${mauvais(m)}</li>`).join('')}</ul>` : '<p class="vide">Aucune heure ne demande plus d\'attention pour vous deux à la fois.</p>'}</div></div>
+      <p class="note">Chaque heure est notée pour chacun de vous d'après son propre thème (comme dans l'onglet Horloge). Ligne « Ensemble » : vert, bon pour vous deux ; orange, avec attention pour vous deux ; jaune, avec attention pour l'un de vous. La roue propose, vous décidez.${villes ? ` Vos villes (${esc(D.ville)} et ${esc(jB.ville)}) n'ont pas le même lever de Soleil : vos heures sont décalées.` : ''}${ailleurs} Seules les heures entre 7 h et 23 h pour vous deux sont proposées, hors Lune en pause.</p></div>`;
   }
 
   /* =====================================================================

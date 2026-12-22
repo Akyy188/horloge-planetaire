@@ -18,7 +18,7 @@
 .dzl:nth-child(3)>span{color:var(--gold);font-weight:600}
 .dzb{position:relative;height:18px;border-radius:6px;background:rgba(255,255,255,.04);overflow:hidden}
 .dzb i{position:absolute;top:0;bottom:0;border-right:1px solid rgba(4,5,13,.55)}
-.dzb i.fav{background:rgba(63,220,159,.72)} .dzb i.neu{background:rgba(143,151,201,.16)} .dzb i.evi{background:rgba(255,95,114,.72)} .dzb i.del{background:rgba(255,184,107,.55)}
+.dzb i.fav{background:rgba(63,220,159,.72)} .dzb i.neu{background:rgba(143,151,201,.16)} .dzb i.evi{background:rgba(244,166,94,.8)} .dzb i.del{background:rgba(240,228,150,.38)}
 .dzl:nth-child(3) .dzb{height:24px}
 .dzici{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff3cf;box-shadow:0 0 6px #fff3cf}
 .dzh .dzb{height:14px;background:none;overflow:visible}

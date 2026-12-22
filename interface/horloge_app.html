@@ -9,7 +9,7 @@
 <style>
 :root{
   --bg:#04050d; --ink:#f1ead8; --ink2:#b9b4c6; --muted:#8683a0; --gold:#e8c77c; --gold2:#b88f3e;
-  --fav:#3fdc9f; --neu:#8f97c9; --evi:#ff5f72; --glass:rgba(12,14,34,.62); --line:rgba(232,199,124,.22);
+  --fav:#3fdc9f; --neu:#8f97c9; --evi:#f4a65e; --danger:#ff5f72; --glass:rgba(12,14,34,.62); --line:rgba(232,199,124,.22);
   --aura:rgba(50,70,190,.28);
   --titre:"Cinzel","Trajan Pro","Palatino Linotype","Book Antiqua",Georgia,serif;
   --recit:"Cormorant Garamond","Palatino Linotype","Book Antiqua",Georgia,serif;
@@ -115,7 +115,7 @@ aside{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;p
 .fav{color:var(--fav)} .neu{color:var(--neu)} .evi{color:var(--evi)}
 .mythe{font-family:var(--recit);font-style:italic;font-size:18px;line-height:1.35;color:var(--ink);margin:12px 0 0;padding-left:12px;border-left:2px solid var(--gold2)}
 .usage{margin:12px 0 0;font-size:14px} .usage b{color:var(--gold);font-weight:600}
-.alerte{margin:12px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,95,114,.12);border:1px solid rgba(255,95,114,.4);font-size:13px}
+.alerte{margin:12px 0 0;padding:8px 12px;border-radius:10px;background:rgba(244,166,94,.12);border:1px solid rgba(244,166,94,.4);font-size:13px}
 ul.detail{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:13px;color:var(--ink2)}
 ul.detail li{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start}
 ul.detail span{font-weight:700;text-align:center;border-radius:6px;background:rgba(255,255,255,.06);font-variant-numeric:tabular-nums}
@@ -139,7 +139,7 @@ body.simple #zodiaque,body.simple #astres,body.simple .evt{display:none}
 .frise{position:relative;width:min(100%,760px);height:36px;margin-top:6px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .frise button{all:unset;position:absolute;top:0;bottom:0;cursor:pointer;display:grid;place-items:center;font-size:15px;box-shadow:inset -1px 0 rgba(4,5,13,.7);transition:filter .15s,opacity .6s;overflow:hidden}
 .frise button:first-child{border-radius:9px 0 0 9px}.frise button:last-of-type{border-radius:0 9px 9px 0}
-.frise button.fav{background:rgba(63,220,159,.72)}.frise button.neu{background:rgba(143,151,201,.16)}.frise button.evi{background:rgba(255,95,114,.72)}
+.frise button.fav{background:rgba(63,220,159,.72)}.frise button.neu{background:rgba(143,151,201,.16)}.frise button.evi{background:rgba(244,166,94,.72)}
 .frise button:hover,.frise button:focus-visible{filter:brightness(1.35)}
 .frise button.passe{opacity:.4}
 .frise button.choisi{outline:2px solid var(--gold);outline-offset:-2px}
@@ -148,6 +148,7 @@ body.simple #zodiaque,body.simple #astres,body.simple .evt{display:none}
 .legende{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:12.5px;color:var(--ink2);padding-top:6px}
 .legende i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 .verdict{margin-top:12px;padding:10px 14px;border-radius:12px;border:1px solid currentColor;background:rgba(255,255,255,.05);display:grid;gap:2px}
+.devise{margin:8px 0 0;font-size:13px;color:var(--ink2);text-align:center}
 .verdict b{font-family:var(--titre);font-size:21px;letter-spacing:.08em}
 .verdict span{color:var(--ink);font-size:14.5px;line-height:1.4}
 .carte h3{font-family:var(--titre);font-size:13px;letter-spacing:.1em;color:var(--gold);margin:14px 0 0;font-weight:600}
@@ -232,7 +233,7 @@ details.calcul .sources{margin:10px 0 0;font-size:12px;color:var(--ink2)}
     <div class="legende">
       <span><i style="background:var(--fav)"></i>Propice</span>
       <span><i style="background:rgba(143,151,201,.45)"></i>Neutre</span>
-      <span><i style="background:var(--evi)"></i>À éviter</span>
+      <span><i style="background:var(--evi)"></i>Avec attention</span>
       <span><i style="background:repeating-linear-gradient(45deg,#fff 0 2px,transparent 2px 5px)"></i>Lune en pause</span>
       <span>☀ le petit Soleil = maintenant</span>
     </div>
@@ -242,7 +243,7 @@ details.calcul .sources{margin:10px 0 0;font-size:12px;color:var(--ink2)}
   <aside>
     <div class="carte" id="fiche"></div>
     <div class="carte"><h2>LES BONS MOMENTS DU JOUR</h2><div class="liste" id="meilleurs"></div></div>
-    <div class="carte"><h2>LES MOMENTS À ÉVITER</h2><div class="liste" id="pires"></div></div>
+    <div class="carte"><h2>À VIVRE AVEC ATTENTION</h2><div class="liste" id="pires"></div></div>
     <div class="carte"><h2>LA LUNE</h2><div class="lune"><svg id="luneGrande" width="62" height="62" viewBox="-31 -31 62 62"></svg><p id="luneTexte"></p></div></div>
     <div class="pied">Chaque heure de la journée est « gouvernée » par une planète. La couleur dit si cette planète t'est favorable aujourd'hui, d'après <span id="pNaissance">ta date, ton heure et ton lieu de naissance</span>. Clique une part de la roue pour comprendre.</div>
   </aside>
@@ -276,8 +277,8 @@ const NOM = {Venus:'Vénus'};
 const SIGNES = [['♈','Bélier','feu'],['♉','Taureau','terre'],['♊','Gémeaux','air'],['♋','Cancer','eau'],['♌','Lion','feu'],['♍','Vierge','terre'],
                 ['♎','Balance','air'],['♏','Scorpion','eau'],['♐','Sagittaire','feu'],['♑','Capricorne','terre'],['♒','Verseau','air'],['♓','Poissons','eau']];
 const ELEM = {feu:'#ff9d7a', terre:'#9fd79a', air:'#ffe08a', eau:'#8fc4ff'};
-const QUAL = {fav:'✓ Propice', neu:'· Neutre', evi:'✕ À éviter'};
-const MOT = {fav:'Propice', neu:'Neutre', evi:'À éviter'};
+const QUAL = {fav:'✓ Propice', neu:'· Neutre', evi:'• Avec attention'};
+const MOT = {fav:'Propice', neu:'Neutre', evi:'Avec attention'};
 /* à quoi sert chaque heure, en mots simples */
 const ACTIV = {
   Jupiter: {i:'💰', t:'Argent et demandes',   v:'parler d\'argent ou demander quelque chose',  ex:'demander, négocier, investir, postuler'},
@@ -339,11 +340,11 @@ function prochainBon(i) { const k = D.heures.findIndex((h, j) => j > i && h.q ==
 const cleHeure = x => D.date + '|' + x.d + '|' + x.pl;          // même heure = même texte ; heure suivante = autre texte
 const exemples = x => window.TEXTES ? TEXTES.exemples(x, cleHeure(x), ACTIV[x.pl].ex) : ACTIV[x.pl].ex;
 function conseil(x, i) {
-  const a = ACTIV[x.pl], n = prochainBon(i), suite = n ? ` Prochain bon moment : ${hm(n.d)}.` : ' Plus de bon moment aujourd\'hui.';
+  const a = ACTIV[x.pl], n = prochainBon(i), suite = n ? ` Prochaine heure verte : ${hm(n.d)}.` : ' Plus d\'heure verte aujourd\'hui, mais rien ne t\'empêche d\'avancer.';
   if (window.TEXTES) return TEXTES.conseil(x, a, cleHeure(x), suite);
-  if (x.q === 'fav') return x.voc ? `Bon moment pour ${a.v}, mais la Lune est en pause : évite de lancer du neuf.` : `Bon moment pour ${a.v}.`;
+  if (x.q === 'fav') return x.voc ? `Bon moment pour ${a.v}, mais la Lune est en pause : pour du neuf, prévois un suivi.` : `Bon moment pour ${a.v}.`;
   if (x.q === 'neu') return `Moment ordinaire : tu peux ${a.v}, sans coup de pouce particulier.` + suite;
-  return 'Mauvais moment pour lancer quelque chose d\'important.' + suite;
+  return 'Si c\'est important pour toi, vas-y, en prenant un peu plus de soin.' + suite;
 }
 /* ---------- la planète de l'heure dans le thème de la personne affichée ---------- */
 const MAITRE_SIGNE = ['Mars', 'Venus', 'Mercure', 'Lune', 'Soleil', 'Mercure', 'Venus', 'Mars', 'Jupiter', 'Saturne', 'Saturne', 'Jupiter'];   // maîtres traditionnels, Bélier → Poissons
@@ -368,11 +369,11 @@ function blocPourToi(x) {                  // fiche de l'heure : la planète che
   if (!t) return `<p class="usage"><b>Par exemple :</b> ${exemples(x)}</p>`;
   const p = lePl(x.pl), il = ilPl(x.pl), prenom = esc(String((D.profil && D.profil.prenoms) || '').trim().split(/\s+/)[0] || '');
   const cles = t.m ? [t.m, ...t.regies].slice(0, 2) : [], courts = cles.map(k => MAISONS[k - 1][1]).join(' ou ');
-  const concret = !cles.length ? (x.q === 'evi' ? `<b>Concrètement :</b> garde plutôt pour plus tard : ${exemples(x)}.` : `<b>Par exemple :</b> ${exemples(x)}`)
+  const concret = !cles.length ? (x.q === 'evi' ? `<b>Concrètement :</b> prends un peu plus de soin pour ceci : ${exemples(x)}.` : `<b>Par exemple :</b> ${exemples(x)}`)
     : x.q === 'fav' && !x.voc ? `<b>Concrètement :</b> ${a.v}, en priorité pour ${courts}.`
-    : x.q === 'fav' ? `<b>Concrètement :</b> tu peux ${a.v} pour ${courts}, sans rien lancer de neuf.`
+    : x.q === 'fav' ? `<b>Concrètement :</b> tu peux ${a.v} pour ${courts}. Pour du neuf, prévois un suivi.`
     : x.q === 'neu' ? `<b>Concrètement :</b> si tu en as besoin, tu peux ${a.v}, plutôt pour ${MAISONS[cles[0] - 1][1]}.`
-    : `<b>Concrètement :</b> évite de décider quoi que ce soit pour ${courts} pendant cette heure.`;
+    : `<b>Concrètement :</b> pour ${courts}, prends le temps de relire ou de vérifier.`;
   const etEntre = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l.join('');
   const aMidi = !t.hc && x.pl === 'Lune' ? ' (position calculée à midi, faute d\'heure de naissance)' : '';
   return `<h3>Pour toi${prenom ? ', ' + prenom : ''}</h3>
@@ -619,7 +620,7 @@ function construire() {
     });
   };
   liste('#meilleurs', D.meilleurs, 'Aucune heure franchement favorable aujourd\'hui.');
-  liste('#pires', D.pires, 'Rien de franchement défavorable.');
+  liste('#pires', D.pires, 'Rien de particulier ce jour-là.');
   derniereFiche = '';
   for (const n of ['Pratiques', 'Profils']) {
     const m = annexe(n);
@@ -656,8 +657,9 @@ function fiche(i, enCours) {
     <div class="tete"><div class="orbe emoji" style="background:radial-gradient(circle at 35% 30%,#fff,${d.c} 55%,${d.c}88);box-shadow:0 0 28px ${d.c}aa">${a.i}</div>
       <div><h1>${a.t}</h1><p>Heure ${deNom(d.dieu)}, ${d.titre} · planète ${nom(x.pl)}</p></div></div>
     <div class="verdict ${x.q}"><b>${MOT[x.q]}</b><span>${esc(conseil(x, i))}</span></div>
+    <p class="devise">La roue propose, tu décides.</p>
     ${blocPourToi(x)}
-    ${x.voc ? '<p class="alerte">⚠ <b>Lune en pause</b> pendant cette heure : ce qu\'on commence n\'aboutit pas. Garde les choses importantes pour plus tard.</p>' : ''}
+    ${x.voc ? '<p class="alerte">⚠ <b>Lune en pause</b> pendant cette heure : la tradition y voit une heure peu propice aux débuts. Si c\'est important pour toi, vas-y et prévois un suivi.</p>' : ''}
     ${blocTradition(x)}
     <h3>Pourquoi ?</h3>
     <ul class="detail">${raisons.map(([t, v]) => `<li><span class="${cls(v)}">${v > 0 ? '👍' : v < 0 ? '👎' : '•'}</span><div>${esc(t)}</div></li>`).join('')}</ul>
@@ -691,7 +693,7 @@ function rafraichir() {
   maj(vues.cHeure, hms(T));
   if (ici >= 0) {
     const x = D.heures[ici], d = DIEUX[x.pl], suiv = D.heures[ici + 1];
-    const coul = {fav:'#3fdc9f', neu:'#aab2e6', evi:'#ff5f72'}[x.q];
+    const coul = {fav:'#3fdc9f', neu:'#aab2e6', evi:'#f4a65e'}[x.q];
     const r = Math.max(0, Math.floor((x.f - T) / 1000)), mn = Math.floor(r / 60), sc = String(r % 60).padStart(2, '0');
     if (expert) {
       maj(vues.cGlyphe, d.g + V); vues.cGlyphe.setAttribute('fill', d.c);
@@ -703,7 +705,7 @@ function rafraichir() {
       maj(vues.cGlyphe, a.i);
       maj(vues.cDieu, MOT[x.q].toUpperCase()); vues.cDieu.setAttribute('fill', coul);
       maj(vues.cEtat, a.t); vues.cEtat.setAttribute('fill', '#f1ead8');
-      maj(vues.cSuite, x.q === 'fav' ? `Profites-en : encore ${mn} min ${sc} s` : n ? `Prochain bon moment : ${hm(n.d)}` : 'Plus de bon moment aujourd\'hui');
+      maj(vues.cSuite, x.q === 'fav' ? `Profites-en : encore ${mn} min ${sc} s` : n ? `Prochaine heure verte : ${hm(n.d)}` : 'Plus d\'heure verte aujourd\'hui');
     }
   }
   fiche(choisi !== null ? choisi : ici, choisi === null);
@@ -892,10 +894,10 @@ function cercle(r, x = 0, y = 0) {      // zone ronde de la roue, convertie en p
   return {left: m.e + (x - r) * k, top: m.f + (y - r) * k, width: 2 * r * k, height: 2 * r * k, right: m.e + (x + r) * k, bottom: m.f + (y + r) * k};
 }
 const ETAPES = [
-  [() => cercle(R.coeur), true, 'Le conseil du moment', 'Au centre : l\'heure qu\'il est, et ce que tu peux faire maintenant. « Propice », « Neutre » ou « À éviter ».'],
+  [() => cercle(R.coeur), true, 'Le conseil du moment', 'Au centre : l\'heure qu\'il est, et ce que tu peux faire maintenant. « Propice », « Neutre » ou « Avec attention ». La roue propose, tu décides.'],
   [() => cercle(20, ...pt(angleT(T), (R.b0 + R.b1) / 2)), true, 'Le petit Soleil', 'Il fait le tour du cadran en 24 heures. Minuit est en bas, midi est en haut. Là où il se trouve, c\'est maintenant.'],
-  [() => cercle(R.h + 16), true, 'Les parts de la journée', 'Chaque part dure environ une heure. Vert : vas-y. Gris : normal. Rouge : attends. Le petit dessin dit à quoi sert ce moment. Clique une part pour en savoir plus.'],
-  ['#fiche', false, 'L\'explication', 'Ici, tout est dit en mots simples : à quoi sert ce moment, et pourquoi il est bon ou non pour toi.'],
+  [() => cercle(R.h + 16), true, 'Les parts de la journée', 'Chaque part dure environ une heure. Vert : vas-y. Gris : normal. Orange : avance avec attention. Le petit dessin dit à quoi sert ce moment. Clique une part pour en savoir plus.'],
+  ['#fiche', false, 'L\'explication', 'Ici, tout est dit en mots simples : à quoi sert ce moment, et pourquoi il est vert, gris ou orange pour toi.'],
   ['#frise', false, 'Ta journée en ligne', 'La même chose, à plat, de minuit à minuit. Les cases vertes sont tes bons moments. Le trait blanc, c\'est maintenant.'],
   ['#temps', false, 'Voyage dans la journée', 'Fais glisser ce bouton pour voir une autre heure. Le bouton « En direct », en haut, te ramène à maintenant.'],
   ['#mode', false, 'Pour aller plus loin', 'Le mode Expert ajoute le zodiaque, les planètes et le calcul détaillé. Le bouton « ? » relance ce guide.'],

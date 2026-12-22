@@ -675,7 +675,7 @@ const Pratiques = (() => {
     const fort = Object.entries(elems).sort((a, b) => b[1] - a[1])[0][0];
     zone().innerHTML = `<div class="pgrille deux">
       <div class="carte">${svg}
-        <p class="note" style="text-align:center">Au centre : ton ciel de naissance (clique une planète). Les traits <b style="color:var(--fav)">verts</b> relient les planètes en harmonie, les <b style="color:var(--evi)">rouges</b> celles en tension. Tout autour, en doré : les planètes ${estAujourdhui() ? "d'aujourd'hui" : 'de ce jour'}.${hc ? '' : ' Sans heure de naissance, la roue part de 0° Bélier, à gauche, et ne montre pas les maisons.'}</p></div>
+        <p class="note" style="text-align:center">Au centre : ton ciel de naissance (clique une planète). Les traits <b style="color:var(--fav)">verts</b> relient les planètes en harmonie, les <b style="color:var(--evi)">orange</b> celles en tension. Tout autour, en doré : les planètes ${estAujourdhui() ? "d'aujourd'hui" : 'de ce jour'}.${hc ? '' : ' Sans heure de naissance, la roue part de 0° Bélier, à gauche, et ne montre pas les maisons.'}</p></div>
       <div class="colonne">
         <div class="carte"><h2>TES ${hc ? 'TROIS' : 'DEUX'} PILIERS</h2>
           <div class="liste">${pilier('Soleil', '☉ Soleil')}${pilier('Lune', '☽ Lune')}${hc ? pilier('ASC', 'Ascendant') : ''}</div>
@@ -1106,7 +1106,7 @@ const Pratiques = (() => {
   const DOM_RUNE = [3, 0, 0, 2, 0, 2, 1, 1, 4, 3, 4, 3, 4, 4, 4, 0, 0, 1, 1, 2, 4, 4, 2, 3];
   const DOM_CN = [0, 1, 3, 2, 4];          // Bois, Feu, Terre, Métal, Eau
   const DOM_MAYA = [0, 2, 4, 3];           // Est, Nord, Ouest, Sud
-  const CLIMATS = [['À ménager', 'evi', "Jour à contre-courant : fais simple et remets l'important à plus tard.", 'à ménager'],
+  const CLIMATS = [['À ménager', 'evi', "Jour à contre-courant : avance à ton rythme, et donne plus de soin à l'important.", 'à ménager'],
     ['Délicat', 'del', "Plusieurs signaux invitent à la prudence : avance sans forcer.", 'délicate'],
     ['Équilibré', 'neu', "Du bon et du moins bon : une journée normale, que tu orientes toi-même.", 'équilibrée'],
     ['Porteur', 'bon', "Le vent est plutôt dans ton dos : profites-en.", 'porteuse'],
@@ -1118,7 +1118,7 @@ const Pratiques = (() => {
     // heures planétaires (entre 7 h et 23 h)
     const ev = d.heures.filter(h => h.eveil), nf = ev.filter(h => h.q === 'fav' && !h.voc).length, ne = ev.filter(h => h.q === 'evi').length, v = nf - ne;
     sig.push(['Heures planétaires', 'horloge', v >= 2 ? 2 : v >= 0 ? 1 : v >= -5 ? 0 : v >= -8 ? -1 : -2,
-      `${nf} heure${nf > 1 ? 's' : ''} favorable${nf > 1 ? 's' : ''}, ${ne} à éviter (entre 7 h et 23 h)`]);
+      `${nf} heure${nf > 1 ? 's' : ''} favorable${nf > 1 ? 's' : ''}, ${ne} avec attention (entre 7 h et 23 h)`]);
     // planètes du ciel sur le thème natal, à midi
     const nat = natalPos(d);               // sans heure de naissance : ni ASC ni MC
     const tr = [];
@@ -1169,7 +1169,7 @@ const Pratiques = (() => {
   }
   function jauge(pos, niveau) {                    // demi-cadran à cinq zones et son aiguille
     const pt = (deg, r) => [110 + r * Math.cos(rad(deg)), 112 - r * Math.sin(rad(deg))].map(x => x.toFixed(1)).join(' ');
-    const coul = ['#ff5f72', '#ffb86b', '#8f97c9', '#8fe3b5', '#3fdc9f'], a = 90 - pos * 84;
+    const coul = ['#f4a65e', '#e8dc92', '#8f97c9', '#8fe3b5', '#3fdc9f'], a = 90 - pos * 84;
     return `<svg class="jauge" viewBox="0 0 220 124" role="img" aria-label="Climat du jour">${coul.map((c, i) =>
       `<path d="M ${pt(180 - i * 36 - 1.5, 92)} A 92 92 0 0 1 ${pt(180 - (i + 1) * 36 + 1.5, 92)}" stroke="${c}" stroke-width="15" fill="none" stroke-linecap="butt" opacity="${i === niveau ? 1 : .3}"/>`).join('')}
       <line x1="110" y1="112" x2="${pt(a, 74).split(' ')[0]}" y2="${pt(a, 74).split(' ')[1]}" stroke="#fff3cf" stroke-width="3.5" stroke-linecap="round"/><circle cx="110" cy="112" r="8" fill="#e8c77c"/>
@@ -1182,8 +1182,8 @@ const Pratiques = (() => {
     const ligne = s => `<li role="button" tabindex="0" data-aller="${s[1]}"><span class="${s[2] > 0 ? 'pos' : s[2] < 0 ? 'neg' : 'nul'}">${s[2] > 0 ? '+' + s[2] : s[2] < 0 ? '−' + -s[2] : '·'}</span><div><b>${esc(s[0])}</b> — ${esc(s[3])}</div></li>`;
     const aFaire = [...b.bons.map(h => `<b>${hm(h.d)} – ${hm(h.f)}</b> : ${ACTIV[h.pl].i} ${ACTIV[h.pl].t.toLowerCase()} (heure ${dePlanete(h.pl)})`),
       `${dom[1]} ${dom[0]} : ${dom[3]}.`, `Le Tarot : ${esc(a[5])}`, `Les nombres (jour ${b.jour}) : ${sj[3]}.`];
-    const aEviter = [...b.pires.map(h => `<b>${hm(h.d)} – ${hm(h.f)}</b> : heure ${dePlanete(h.pl)} peu favorable, rien d'important`),
-      ...b.voc.map(x => `<b>${hm(x[0])} – ${hm(x[1])}</b> : Lune en pause, ne lance rien de nouveau`),
+    const aEviter = [...b.pires.map(h => `<b>${hm(h.d)} – ${hm(h.f)}</b> : heure ${dePlanete(h.pl)} plus délicate, prends un peu plus de soin`),
+      ...b.voc.map(x => `<b>${hm(x[0])} – ${hm(x[1])}</b> : Lune en pause, prévois un suivi pour ce qui est nouveau`),
       ...b.tr.filter(t => t.ton < 0).slice(0, 2).map(t => `${nom(t.p)} bouscule ${POSSESSIF[t.k]} : ménage ${DOMAINES[t.k]}`),
       ...contre.filter(s => /^(Tarot|Rune|Chine)/.test(s[0])).map(s => `${esc(s[0])} : ${esc(s[3])}`)];
     const date = D.jour_nom + ' ' + dateFr(D.date);
@@ -1203,7 +1203,7 @@ const Pratiques = (() => {
         <div class="carte"><h2>CE QUI TE PORTE</h2>${pour.length ? `<ul class="detail bilan">${pour.map(ligne).join('')}</ul>` : '<p class="vide">Aucun coup de pouce marqué ce jour-là.</p>'}</div>
         <div class="carte"><h2>CE QUI DEMANDE DE L'ATTENTION</h2>${contre.length ? `<ul class="detail bilan">${contre.map(ligne).join('')}</ul>` : '<p class="vide">Aucun frein marqué ce jour-là.</p>'}</div>
         <div class="carte"><h2>LES AUTRES VOIX</h2><ul class="detail bilan">${neutres.map(ligne).join('')}</ul>
-          <p class="note">Chaque pratique donne une note de −2 à +2. Leur somme (${b.S > 0 ? '+' : b.S < 0 ? '−' : ''}${Math.abs(b.S)} ce jour-là) place l'aiguille : c'est une lecture symbolique, pas une prévision.</p></div>
+          <p class="note">Chaque pratique donne une note de −2 à +2. Leur somme (${b.S > 0 ? '+' : b.S < 0 ? '−' : ''}${Math.abs(b.S)} ce jour-là) place l'aiguille : c'est une lecture symbolique, pas une prévision. Elle propose, tu décides.</p></div>
       </div>
       <div class="colonne">
         <div class="carte"><h2>LE FIL ROUGE · de quoi parle la journée</h2>
@@ -1211,7 +1211,7 @@ const Pratiques = (() => {
             <small>${b.votes.filter(v => v[0] === i).map(v => esc(v[1])).join(' · ') || '—'}</small></div>`).join('')}</div>
           <p class="note">Huit pratiques désignent chacune un domaine. Plus elles s'accordent, plus le thème du jour est net.</p></div>
         <div class="carte"><h2>À FAIRE</h2><ul class="coche oui">${aFaire.map(x => `<li>${x}</li>`).join('')}</ul></div>
-        <div class="carte"><h2>À ÉVITER</h2>${aEviter.length ? `<ul class="coche non">${aEviter.map(x => `<li>${x}</li>`).join('')}</ul>` : '<p class="vide">Rien de particulier à éviter ce jour-là.</p>'}</div>
+        <div class="carte"><h2>À FAIRE AVEC ATTENTION</h2>${aEviter.length ? `<ul class="coche non">${aEviter.map(x => `<li>${x}</li>`).join('')}</ul>` : '<p class="vide">Rien de particulier ce jour-là.</p>'}</div>
       </div></div>`;
     lierSem7();
   }
@@ -1288,7 +1288,7 @@ const Pratiques = (() => {
       <div class="colonne">
         <div class="carte"><h2>TON JOURNAL DES TIRAGES</h2>
           <div class="bascule">${[['tous', 'Tout · ' + valides.length], ...Object.keys(TYPES_J).map(t => [t, TYPES_J[t][1] + V + ' ' + TYPES_J[t][0] + ' · ' + nb(t)])].map(([id, t]) => `<button data-filtre="${id}" class="${filtreJ === id ? 'actif' : ''}">${t}</button>`).join('')}</div>
-          ${horsLigne ? `<p class="note" style="color:var(--evi)">Le journal n'a pas pu être lu ou enregistré sur le disque${erreurJ ? ' : ' + esc(erreurJ) : '.'} Tes tirages restent gardés dans cette fenêtre ; si ça continue, ferme puis relance l'application.</p>` : ''}
+          ${horsLigne ? `<p class="note" style="color:var(--danger)">Le journal n'a pas pu être lu ou enregistré sur le disque${erreurJ ? ' : ' + esc(erreurJ) : '.'} Tes tirages restent gardés dans cette fenêtre ; si ça continue, ferme puis relance l'application.</p>` : ''}
           ${liste.length ? '' : `<p class="vide" style="margin-top:14px">${valides.length ? 'Aucun tirage de ce type pour l\'instant.' : 'Ton journal est vide. Fais un tirage dans l\'onglet Tarot, Yi King ou Runes, puis clique « ＋ Garder dans mon journal » : il apparaîtra ici, avec ta question.'}</p>`}</div>
         ${[...parJour].map(([iso, es]) => `<div class="carte"><h2>${new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}).toUpperCase()}<span role="button" tabindex="0" data-voir="${iso}">voir ce jour ›</span></h2>
           ${es.map(e => `<div class="tirage"><div class="tete"><b>${TYPES_J[e.type][1] + V} ${TYPES_J[e.type][0]}${e.type === 'tarot' ? ' · ' + (e.data.jeu === 78 ? '78 cartes' : '22 arcanes') : ''}</b><span>${hm(e.t)}</span>
