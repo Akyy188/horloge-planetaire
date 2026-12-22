@@ -1,7 +1,7 @@
 /* Horloge planétaire — version téléphone.
  * Remplace le petit serveur Python (horloge_app.py) : répond dans le navigateur aux mêmes adresses /api/…
  * Calculs : portage JavaScript de astro_jour.py et horloge.py, éphémérides astronomy-engine (VSOP87 / ELP).
- * Données (profils, journal, image NASA) : stockage du téléphone, jamais envoyées ailleurs.
+ * Données (profils, journal) : stockage du téléphone, jamais envoyées ailleurs.
  */
 (function () {
   'use strict';
@@ -387,7 +387,7 @@
   const qualite = tot => tot >= 2 ? 'fav' : tot <= -2 ? 'evi' : 'neu';
 
   /* ------------------------------------------------------------------ stockage du téléphone */
-  const CLE = {profils: 'hp:profils', journal: 'hp:journal', nasa: 'hp:nasa', origine: 'hp:origine', voyage: 'hp:voyage'};
+  const CLE = {profils: 'hp:profils', journal: 'hp:journal', origine: 'hp:origine', voyage: 'hp:voyage'};
   const lireCle = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   function ecrireCle(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); }
@@ -620,36 +620,6 @@
     }
     return out;
   }
-  let echecNasa = [0, null];
-  async function imageNasa() {
-    const auj = aujourdhui(TZ_APPAREIL);
-    const c0 = lireCle(CLE.nasa, null);
-    if (c0 && c0._jour === auj) return c0;
-    if (echecNasa[1] && Date.now() - echecNasa[0] < 3600e3) return echecNasa[1];
-    let c = null;
-    try {
-      const d = await lireUrl('https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY');
-      if (d.media_type === 'image' && (d.url || '').includes('apod.nasa.gov'))
-        c = {_jour: auj, ok: true, urls: [d.hdurl, d.url].filter(Boolean), titre: d.title,
-          credit: (d.copyright || 'NASA').trim().replace(/\n/g, ' '), source: 'Image astronomique du jour (NASA APOD)'};
-    } catch (e) {}
-    if (!c) {
-      try {
-        const d = await lireUrl('https://images-api.nasa.gov/search?q=nebula%20hubble&media_type=image&page_size=60');
-        const items = d.collection.items.filter(i => i.links && i.links.length);
-        const debutAn = Date.UTC(new Date().getFullYear(), 0, 0), jourAn = Math.floor((Date.now() - debutAn) / 864e5);
-        const it = items[jourAn % items.length], base = it.links[0].href.split('~').slice(0, -1).join('~') || it.links[0].href;
-        c = {_jour: auj, ok: true, urls: ['~large.jpg', '~medium.jpg', '~small.jpg'].map(s => base + s), titre: it.data[0].title,
-          credit: 'NASA / ' + (it.data[0].center || ''), source: 'Phototheque NASA'};
-      } catch (e) {
-        if (c0 && c0.ok) return c0;                 // hors connexion : l'image d'un jour précédent
-        echecNasa = [Date.now(), {ok: false, erreur: String(e && e.message || e)}];
-        return echecNasa[1];
-      }
-    }
-    try { ecrireCle(CLE.nasa, c); } catch (e) {}
-    return c;
-  }
 
   /* ------------------------------------------------------------------ routes /api/… */
   async function repondre(chemin, q, corps) {
@@ -677,7 +647,6 @@
       case '/api/journal':
         if (corps) return modifierJournal(corps);
         return duProfil(lireJournal(), profilParId(q.get('profil')).id);
-      case '/api/nasa': return imageNasa();
       default: throw new ErreurClaire('introuvable', 404);
     }
   }

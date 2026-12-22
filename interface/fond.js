@@ -4,10 +4,10 @@
      au tiers de la résolution (douce par nature), 20 images/s, protégée en haut et en bas pour la lecture ;
    - étoiles nettes à pleine résolution (Canvas 2D), trois profondeurs, dérive lente, léger suivi de la souris,
      halos dans la couleur de l'étoile, aigrettes fines sur les plus brillantes, étoile filante toutes les 25 à 60 s ;
-   - ambiances au choix (bouton « Ambiance »), mémorisées ; la photo NASA du jour reste disponible ;
+   - ambiances au choix (bouton « Ambiance »), mémorisées ; une photo du ciel par jour (7 images libres, livrées avec l'application) ;
    - économe : rien quand la fenêtre est cachée, plus lent derrière les onglets de lecture,
      une seule image si l'ordinateur demande moins d'animations.
-   S'appuie sur horloge_app.html (memoire, fondNasa).
+   S'appuie sur horloge_app.html (memoire, fondPhoto).
    ===================================================================== */
 'use strict';
 const Fond = (() => {
@@ -20,7 +20,7 @@ const Fond = (() => {
       apercu: 'linear-gradient(160deg,transparent 30%,rgba(230,205,160,.75) 48%,rgba(90,110,200,.5) 56%,transparent 72%),#04050c'},
     sobre: {nom: 'Ciel pur', txt: 'Seulement les étoiles, lecture maximale', nebuleuse: false,
       apercu: 'radial-gradient(circle at 25% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 65% 60%,#cfe0ff 0 1px,transparent 2px),radial-gradient(circle at 80% 25%,#ffe9c4 0 1px,transparent 2px),#03040a'},
-    nasa: {nom: 'Photo NASA du jour', txt: 'Une image du ciel, change chaque jour', nebuleuse: false, photo: true,
+    nasa: {nom: 'Photo du ciel', txt: 'Une vraie photo de télescope, change chaque jour', nebuleuse: false, photo: true,
       apercu: 'linear-gradient(135deg,#2a2350,#7a4b3a 55%,#1c3a5a)'},
   };
   const reduit = matchMedia('(prefers-reduced-motion: reduce)');
@@ -208,7 +208,7 @@ void main(){
     if (garder) memoire.ecrire('fond', choix);
     const A = AMBIANCES[choix];
     classes();
-    if (typeof fondNasa === 'function') fondNasa(!!A.photo);
+    if (typeof fondPhoto === 'function') fondPhoto(!!A.photo);
     if (!etoiles.length || !avant || !!avant.bande !== !!A.bande) semer();      // la Voie lactée place ses étoiles autrement
     dessineUneFois = true;
     if (bouton) bouton.title = 'Ambiance du fond : ' + A.nom;

@@ -13,7 +13,7 @@ ICI = Path(__file__).parent
 SRC = ICI / 'interface'
 SITE = ICI / 'site'
 INTERFACE = ['pratiques.js', 'pratiques.css', 'profils.js', 'profils.css', 'duo.js', 'duo.css',
-             'confort.js', 'confort.css', 'fond.js', 'fond.css', 'textes.js']
+             'confort.js', 'confort.css', 'fond.js', 'fond.css', 'textes.js'] + sorted(p.name for p in (ICI / 'interface').glob('fond_*.jpg'))
 PAGE_PC = ['horloge_app.html', 'horloge.ico'] + INTERFACE
 NOTRE = {'serveur.js': 'src/serveur.js', 'importer.js': 'src/importer.js', 'voyage.js': 'src/voyage.js',
          'mobile.css': 'src/mobile.css', 'astronomy.js': 'vendor/astronomy.browser.min.js'}

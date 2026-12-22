@@ -21,9 +21,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",sys
 button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- décor ---------- */
-#nasa,#voile,#ciel,#aura,.nebuleuse{position:fixed;inset:0;pointer-events:none}
-#nasa{background-size:cover;background-position:center;opacity:0;transition:opacity 2.5s;filter:saturate(1.15) brightness(.75);transform:scale(1.08);animation:derive 90s ease-in-out infinite alternate}
-#nasa.on{opacity:.9}
+#photo,#voile,#ciel,#aura,.nebuleuse{position:fixed;inset:0;pointer-events:none}
+#photo{background-size:cover;background-position:center;opacity:0;transition:opacity 2.5s;filter:saturate(1.15) brightness(.75);transform:scale(1.08);animation:derive 90s ease-in-out infinite alternate}
+#photo.on{opacity:.9}
 @keyframes derive{from{transform:scale(1.08) translate(-1%,-1%)}to{transform:scale(1.16) translate(1.5%,1%)}}
 #voile{background:radial-gradient(ellipse at 38% 50%,rgba(4,5,13,.3) 0,rgba(4,5,13,.5) 55%,rgba(4,5,13,.86) 100%)}
 .nebuleuse{filter:blur(70px);opacity:.5;mix-blend-mode:screen}
@@ -57,6 +57,7 @@ button.pilule.actif{border-color:var(--gold);color:var(--gold)}
 input[type=range]{flex:1;appearance:none;height:4px;border-radius:4px;background:linear-gradient(90deg,#27336b,#e8c77c 50%,#27336b);outline:none}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6d8,#e8c77c 55%,#a87b2a);box-shadow:0 0 14px rgba(232,199,124,.8);cursor:grab}
 .credit{font-size:11px;color:var(--muted);padding-top:4px;text-align:center;max-width:760px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.credit.photo{white-space:normal;color:var(--ink2)} .credit a{color:inherit}
 
 /* ---------- roue ---------- */
 text{font-family:"Segoe UI",system-ui,sans-serif}
@@ -192,7 +193,7 @@ details.calcul .sources{margin:10px 0 0;font-size:12px;color:var(--ink2)}
 <link rel="stylesheet" href="/confort.css">
 <script src="/textes.js"></script></head>
 <body>
-<div id="nasa"></div><div id="voile"></div>
+<div id="photo"></div><div id="voile"></div>
 <div class="nebuleuse a"></div><div class="nebuleuse b"></div>
 <canvas id="ciel"></canvas><div id="aura"></div>
 <div id="charge"><div><div>LECTURE DU CIEL…</div>
@@ -856,31 +857,30 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') changerJour(-1); else if (e.key === 'ArrowRight') changerJour(1); else if (e.key === 'Escape') enDirect();
 });
 
-/* ---------- fond NASA ---------- */
-let nasa = null;
-let nasaVoulu = false, nasaDemande = null;          // l'ambiance « Photo NASA du jour » est choisie (fond.js) ; demande en cours
-async function fondNasa(actif) {
-  nasaVoulu = actif;
-  const base = 'Éphémérides NASA JPL DE421 · le zodiaque tourne avec le ciel : en haut, ce qui culmine';
-  if (!actif) { $('#nasa').classList.remove('on'); $('#credit').textContent = base; return; }
-  try {
-    if (!nasa || !nasa.ok) {                         // un échec n'est pas gardé : on réessaie au prochain choix ; une seule demande à la fois
-      if (!nasaDemande) nasaDemande = fetch('/api/nasa').then(r => r.json()).finally(() => { nasaDemande = null; });
-      nasa = await nasaDemande;
-    }
-    if (!nasaVoulu) return;
-    if (!nasa || !nasa.ok || !Array.isArray(nasa.urls)) throw 0;
-    const essai = i => {
-      if (i >= nasa.urls.length) { if (nasaVoulu) $('#credit').textContent = base + ' · image NASA indisponible'; return; }
-      const im = new Image();
-      im.onload = () => { if (!nasaVoulu) return;
-                          $('#nasa').style.backgroundImage = `url("${nasa.urls[i]}")`; $('#nasa').classList.add('on');
-                          $('#credit').textContent = `Fond : « ${nasa.titre} » — ${nasa.credit} · ${nasa.source} · éphémérides NASA JPL DE421`; };
-      im.onerror = () => essai(i + 1);
-      im.src = nasa.urls[i];
-    };
-    essai(0);
-  } catch (e) { if (nasaVoulu) $('#credit').textContent = base + ' · image NASA indisponible'; }
+/* ---------- photo du ciel du jour : 7 images libres (CC BY 4.0), livrées avec l'application ----------
+   Le crédit doit rester visible et mot pour mot celui de la page officielle. */
+const PHOTOS = [
+  ['weic2205a', 'Falaises cosmiques de la Carène', 'NASA, ESA, CSA, and STScI', 'https://esawebb.org/images/weic2205a/'],
+  ['eso1103a', "Nébuleuse d'Orion", 'ESO/Igor Chekalin', 'https://www.eso.org/public/images/eso1103a/'],
+  ['weic2216b', 'Piliers de la création', 'NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI).', 'https://esawebb.org/images/weic2216b/'],
+  ['eso0907a', "Nébuleuse de l'Hélice", 'ESO', 'https://www.eso.org/public/images/eso0907a/'],
+  ['weic2212a', 'Nébuleuse de la Tarentule', 'NASA, ESA, CSA, and STScI', 'https://esawebb.org/images/weic2212a/'],
+  ['eso1250a', 'Nébuleuse de la Carène', 'ESO. Acknowledgement: VPHAS+ Consortium/Cambridge Astronomical Survey Unit', 'https://www.eso.org/public/images/eso1250a/'],
+  ['weic2316a', 'Nuage de Rho Ophiuchi', 'NASA, ESA, CSA, STScI, K. Pontoppidan (STScI), A. Pagan (STScI)', 'https://esawebb.org/images/weic2316a/'],
+];
+let photoVoulue = false;                             // l'ambiance « Photo du ciel » est choisie (fond.js)
+function fondPhoto(actif) {
+  photoVoulue = actif;
+  const base = 'Éphémérides NASA JPL DE421 · le zodiaque tourne avec le ciel : en haut, ce qui culmine', credit = $('#credit');
+  credit.classList.toggle('photo', actif);
+  if (!actif) { $('#photo').classList.remove('on'); credit.textContent = base; return; }
+  const n = new Date(), [id, titre, auteur, page] = PHOTOS[Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5) % PHOTOS.length];
+  const url = 'fond_' + id + '.jpg', im = new Image();
+  im.onload = () => { if (!photoVoulue) return;
+    $('#photo').style.backgroundImage = `url("${url}")`; $('#photo').classList.add('on');
+    credit.innerHTML = `Fond : <a href="${page}" target="_blank" rel="noopener">${esc(titre)}</a> · Crédit : ${esc(auteur)} · <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, image recadrée et assombrie`; };
+  im.onerror = () => { if (photoVoulue) credit.textContent = base + ' · photo du ciel indisponible'; };
+  im.src = url;
 }
 
 /* ---------- mode simple / expert ---------- */

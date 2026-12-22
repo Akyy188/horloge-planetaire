@@ -4,7 +4,7 @@ body:not(.fond-gl) #cosmos{display:none}
 body.fond-gl .nebuleuse,body[data-fond=sobre] .nebuleuse,body[data-fond=nasa] .nebuleuse{display:none}
 body.fond-gl #voile{background:radial-gradient(ellipse at 50% 46%,rgba(3,4,11,0) 0,rgba(3,4,11,.18) 62%,rgba(3,4,11,.55) 100%)}
 body[data-fond=sobre] #voile{background:radial-gradient(ellipse at 50% 46%,rgba(3,4,11,0) 0,rgba(3,4,11,.4) 100%)}
-body[data-fond=nasa] #nasa{filter:saturate(1.1) brightness(.82) contrast(1.05)}
+body[data-fond=nasa] #photo{filter:saturate(1.1) brightness(.82) contrast(1.05)}
 
 /* menu des ambiances */
 #fond span{color:var(--gold);margin-right:2px}
