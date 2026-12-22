@@ -271,6 +271,13 @@ const Duo = (() => {
     const heureInc = [!R.hA ? 'toi' : '', !R.hB ? pr : ''].filter(Boolean);
     const nbA = O.sensDe(R.vA), nbB = O.sensDe(R.vB, B.profil.genre === 'f'), cL = O.sensDe(R.lien, false)[1];
     const nPlus = R.cs.filter(c => c.ton > 0).length, nMoins = R.cs.filter(c => c.ton < 0).length;
+    // né(e) avant le Nouvel An chinois : l'année affichée n'est pas celle de la naissance, on dit pourquoi
+    const avantNA = (c, x, toi) => {
+      const a = +x.naissance.slice(0, 4), na = O.nouvelAn(a), f = x.profil && x.profil.genre === 'f';
+      if (c.an === a || !na) return '';
+      const jourNA = O.dateFr(a + '-' + na).replace(/ \d{4}$/, '');
+      return `<p class="note">${f ? 'Née' : 'Né'} le ${O.dateFr(x.naissance)}, avant le Nouvel An chinois du ${jourNA} : ${toi ? 'tu appartiens' : pr + ' appartient'} encore à l'année ${O.artCN(ANIMAUX_NOM(c.animal), true)}, commencée en ${c.an}.</p>`;
+    };
     const cn = (c, qui) => `<div><small>${qui}</small><i>${O.ANIMAUX[c.animal][1]}</i><b>${O.ANIMAUX[c.animal][0]}</b><span>${deNom(O.ELEMENTS_CN[O.elementDe(c.tronc)][0])} · ${c.an}</span></div>`;
     return `
       <div class="carte large verdictJour" data-c="${ent[1]}">
@@ -304,6 +311,7 @@ const Duo = (() => {
           <p class="note">${nPlus} harmonie${nPlus > 1 ? 's' : ''} et ${nMoins} tension${nMoins > 1 ? 's' : ''}${R.cs.length > 8 ? ' ; les 8 plus forts sont listés' : ''}. Écart permis : 6° (conjonction, opposition), 5° (trigone, carré), 4° (sextile). Les planètes lentes entre elles sont laissées de côté : elles marquent une génération, pas un lien.</p></div>
         <div class="carte"><h2>VOS SIGNES CHINOIS</h2>
           <div class="piliers">${cn(R.cA, 'Toi')}${cn(R.cB, pr)}</div>
+          ${avantNA(R.cA, D, true)}${avantNA(R.cB, B, false)}
           <p><b>Animaux</b> ${badge(relDuo(R.rAn))} ${maj(REL_DUO[R.rAn[1]])}.</p>
           <p><b>Éléments</b> ${badge(R.rEl)} ${R.rEl[2]}</p>
           <p><b>Pilier du jour</b>, celui des liens proches : ${O.artCN(O.ANIMAUX[R.jA][0], false, true)} et ${O.artCN(O.ANIMAUX[R.jB][0], false, true)}. ${badge(relDuo(R.rJ))} ${maj(REL_DUO[R.rJ[1]])}.</p></div>

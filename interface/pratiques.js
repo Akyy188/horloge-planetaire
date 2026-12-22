@@ -1404,7 +1404,7 @@ const Pratiques = (() => {
   return {jour() { if (D && journalDe !== profilId()) chargerJournal(); fiche = null; ficheYi = null; ficheR = null; cle = ''; majOnglets(); if (onglet !== 'horloge' && !ecritNote()) garder(dessiner); }, ouvrir,
     redessiner() { if (onglet === 'duo' && D && !ecritNote()) garder(dessiner); },      // duo.js : données arrivées (si la liste est ouverte, verifier() redessinera à sa fermeture)
     outils: {zone, dateFr, estAujourdhui, leJour, accord, heureConnue, badgeHeure, natalPos, aspectEntre, ASTRES, signeDe, degre, nomAstre, GLYPHE, SIGNE_TXT,
-      anneeChinoise, animalDuJour, relation, badgeRel, ANIMAUX, ELEMENTS_CN, elementDe, yinYang, artCN, reduire, chiffres, somme, sensDe, MAITRES, SENS,
+      anneeChinoise, nouvelAn, animalDuJour, relation, badgeRel, ANIMAUX, ELEMENTS_CN, elementDe, yinYang, artCN, reduire, chiffres, somme, sensDe, MAITRES, SENS,
       jauge, borne},
     _test: {mayaDe, signeEgyptien, jourJulien, reduire22, reduire, lame, lameDuDecan, bilan, journal: () => journal}};
 })();
