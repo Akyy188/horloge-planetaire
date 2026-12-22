@@ -132,7 +132,7 @@ window.TEXTES = (function () {
       'négocier, vendre, présenter une idée', 'réserver, organiser un trajet, prendre rendez-vous'],
     Mars: ['sport, bricolage, trancher une décision', 'courir, marcher vite, porter, déménager', 'dire non, poser une limite',
       'attaquer la tâche la plus pénible de la liste', 'réparer, couper, désherber'],
-    Saturne: ['trier, nettoyer, finir un dossier, ne rien lancer de neuf', 'payer une dette, faire de l\'administratif, archiver', 'méditer, faire le point, rester seul',
+    Saturne: ['trier, nettoyer, finir un dossier, consolider l\'existant', 'payer une dette, faire de l\'administratif, archiver', 'méditer, faire le point, rester seul',
       'consolider ce qui existe, réparer les fondations', 'travail de patience : jardin, rangement, entretien'],
     Soleil: ['réunion, présentation, demander de la reconnaissance', 'prendre la parole, publier, te mettre en avant', 'sortir à la lumière, marcher dehors',
       'voir un responsable, un chef, une administration', 'faire une chose dont tu es fier'],

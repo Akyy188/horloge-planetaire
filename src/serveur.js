@@ -46,7 +46,7 @@
   const USAGE = {
     Jupiter: ['💰', 'argent, demandes, investir'], Venus: ['💰', 'argent, accords, plaisir'],
     Mercure: ['✍️', 'contrats, messages, analyse'], Mars: ['💪', 'effort physique, trancher'],
-    Saturne: ['⛔', 'ne rien lancer, ranger, finir'], Soleil: ['☀️', 'se montrer, autorite'],
+    Saturne: ['🧹', 'ranger, finir, consolider'], Soleil: ['☀️', 'se montrer, autorite'],
     Lune: ['🌙', 'intuition, public, routine'],
   };
   const BENEF = ['Venus', 'Jupiter'], MALEF = ['Mars', 'Saturne'];
@@ -327,7 +327,7 @@
     }
     for (const [jd, txt, nom] of evNatal)
       if (d <= jd && jd < f + marge) det.push([`${txt} (exact ${hm(jd, tz)})`, ['trigone', 'sextile', 'conj'].includes(nom) ? 1 : -1]);
-    if (voc.some(([a, b]) => a < f && d < b)) det.push(["Lune vide de course : ce qui est lance n'aboutit pas", -2]);
+    if (voc.some(([a, b]) => a < f && d < b)) det.push(["Lune vide de course : peu propice aux debuts selon la tradition", -2]);
     const tot = det.reduce((s, x) => s + x[1], 0);
     if (tot > 2 || tot < -2) { const borne = Math.max(-2, Math.min(2, tot)); det.push([`(effet lunaire plafonne a ${borne > 0 ? '+' : ''}${borne})`, borne - tot]); }
     return det;

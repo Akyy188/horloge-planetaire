@@ -285,7 +285,7 @@ const ACTIV = {
   Venus:   {i:'💞', t:'Accords et plaisir',   v:'conclure un accord ou te faire plaisir',      ex:'achats, rendez-vous, se réconcilier, prendre soin de soi'},
   Mercure: {i:'✉️', t:'Messages et contrats', v:'écrire, appeler ou signer',                   ex:'mails, appels, papiers, réfléchir, apprendre'},
   Mars:    {i:'💪', t:'Sport et action',      v:'bouger et passer à l\'action',                ex:'sport, bricolage, trancher une décision'},
-  Saturne: {i:'🧹', t:'Ranger et finir',      v:'ranger et terminer ce qui traîne',            ex:'trier, nettoyer, finir un dossier, ne rien lancer de neuf'},
+  Saturne: {i:'🧹', t:'Ranger et finir',      v:'ranger et terminer ce qui traîne',            ex:'trier, nettoyer, finir un dossier, consolider l\'existant'},
   Soleil:  {i:'🌟', t:'Se montrer',           v:'te montrer et prendre la parole',             ex:'réunion, présentation, demander de la reconnaissance'},
   Lune:    {i:'🌙', t:'Calme et intuition',   v:'rester au calme et écouter ton ressenti',     ex:'routine, famille, repos, cuisine'},
 };
@@ -332,7 +332,7 @@ function simple(t, v, x) {
   if ((m = t.match(/^Transit : \S+ (\S+) (\S+) natal \(orbe ([\d.]+)/))) return `Pendant cette heure, ${p} ${ASP_FR[m[1]] || m[1]} ${POSS[m[2]] || m[2]} de naissance (${DOMAINE[m[2]] || 'ton thème'}) : ${v > 0 ? 'un soutien' : 'une tension'}, à ${m[3].replace('.', ',')}° près`;
   if ((m = t.match(/^Lune (\S+) (\S+) natal \(exact (.+)\)/))) return `La Lune ${ASP_FR[m[1]] || m[1]} ${POSS[m[2]] || m[2]} de naissance vers ${m[3]} (${DOMAINE[m[2]] || 'ton thème'}) : ${v > 0 ? 'un soutien' : 'une tension'}`;
   if ((m = t.match(/^Lune (\S+) (\S+) \(ciel, exact (.+)\)/))) return `La Lune ${versPl(m[1], m[2]).replace(/à le Soleil$/, 'au Soleil')} vers ${m[3]} : ${v > 0 ? 'une aide' : 'une contrariété'}`;
-  if (/vide de course/.test(t)) return 'La Lune est en pause : ce qu\'on commence pendant cette heure n\'aboutit pas';
+  if (/vide de course/.test(t)) return 'La Lune est en pause : une heure peu propice aux débuts, selon la tradition';
   if (/plafonne/.test(t)) return null;
   return fr(t);
 }
@@ -554,7 +554,7 @@ function construire() {
   });
   D.voc.forEach(v => {
     const p = el('path', {d: secteur(angleT(Math.max(v.a, D.t0)), angleT(Math.min(v.b, D.t1)), R.voc0, R.voc1), class:'voc'}, cad);
-    infobulle(p, 'Lune en pause', [`${hm(Math.max(v.a, D.t0))} → ${hm(Math.min(v.b, D.t1))}`, 'Ce qu\'on commence pendant ce temps n\'aboutit pas. Mieux vaut attendre.', expert ? 'Terme technique : Lune vide de course.' : null].filter(Boolean));
+    infobulle(p, 'Lune en pause', [`${hm(Math.max(v.a, D.t0))} → ${hm(Math.min(v.b, D.t1))}`, 'Peu propice aux débuts, selon la tradition. Pour du neuf, prévois un suivi.', expert ? 'Terme technique : Lune vide de course.' : null].filter(Boolean));
   });
   /* frise : la même journée, à plat */
   const fz = $('#frise'), duree = D.t1 - D.t0;
