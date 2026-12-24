@@ -132,6 +132,17 @@ ul.detail span{font-weight:700;text-align:center;border-radius:6px;background:rg
 .lune p{margin:0;font-size:13.5px;color:var(--ink2)} .lune b{color:var(--ink);font-family:var(--titre);font-size:15px;display:block}
 .pied{font-size:11.5px;color:var(--muted);text-align:center;padding:0 8px 6px}
 
+/* ---------- en bref : la conclusion en trois réponses ---------- */
+#bref{border-color:var(--gold2);flex:none}
+#bref .bJour{display:flex;align-items:center;gap:10px;margin:0;font-family:var(--titre);font-size:21px;line-height:1.2;color:var(--ink)}
+#bref .bJour i{flex:none;width:14px;height:14px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}
+#bref dl{margin:12px 0 0;display:grid;gap:10px}
+#bref dl>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:baseline;padding-top:10px;border-top:1px solid var(--line)}
+#bref dt{color:var(--ink2);font-size:13.5px}
+#bref dd{margin:0;font-size:15px} #bref dd b{font-size:17px;font-variant-numeric:tabular-nums} #bref dd span{display:block;color:var(--ink)}
+#bref .bPlus,#fiche .fPlier{margin-top:12px}
+#fiche.plie{padding:0;border:0;background:none;backdrop-filter:none}
+#fiche.plie .fPlier{margin:0;width:100%}
 /* ---------- mode simple, frise, légende, guide ---------- */
 body.simple #zodiaque,body.simple #astres,body.simple .evt{display:none}
 .picto{font-size:21px;text-anchor:middle;dominant-baseline:central;pointer-events:none;transition:opacity .6s;font-family:"Segoe UI Emoji","Noto Color Emoji",sans-serif}
@@ -182,6 +193,7 @@ details.calcul .sources{margin:10px 0 0;font-size:12px;color:var(--ink2)}
 @media (max-width:1050px){
   body{overflow:auto} #app{height:auto;grid-template-columns:1fr;grid-template-rows:auto auto auto}
   #roue{height:min(92vw,720px);flex:none} aside{overflow:visible}
+  aside{display:contents} header{order:-2} #bref{order:-1;margin-bottom:12px} aside>.carte:not(#bref){margin-top:14px}      /* « En bref » passe avant la roue */
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .source{display:inline-block;font-size:11px;color:var(--muted);font-style:normal;letter-spacing:.02em}
@@ -241,6 +253,7 @@ details.calcul .sources{margin:10px 0 0;font-size:12px;color:var(--ink2)}
   </section>
 
   <aside>
+    <section class="carte" id="bref" aria-label="En bref"></section>
     <div class="carte" id="fiche"></div>
     <div class="carte"><h2>LES BONS MOMENTS DU JOUR</h2><div class="liste" id="meilleurs"></div></div>
     <div class="carte"><h2>À VIVRE AVEC ATTENTION</h2><div class="liste" id="pires"></div></div>
@@ -642,12 +655,48 @@ function blocTradition(x) {                 // ce que disait la tradition + rema
     ${nu.map(t => `<p class="usage">${esc(t)}</p>`).join('')}
     ${vo ? `<p class="usage voyage">✈️ <b>En voyage :</b> ${esc(vo)}.</p>` : ''}`;
 }
+/* ---------- en bref : ma journée, maintenant, la suite (aucun calcul nouveau) ---------- */
+const COUL_JOUR = {evi:'#f4a65e', del:'#e8dc92', neu:'#aab2e6', bon:'#8fe3b5', fav:'#3fdc9f'};      // mêmes couleurs que la jauge de la Conclusion
+let climatDe = null, climatJour = null, cleBref = '';
+function climat() {                         // le climat du jour de l'onglet Conclusion, calculé une fois par jour affiché
+  const P = annexe('Pratiques');
+  if (!P || !P.climat) return null;
+  if (climatDe !== D) { climatDe = D; try { climatJour = P.climat(D); } catch (e) { climatJour = null; console.error(e); } }
+  return climatJour;
+}
+function bref(ici) {
+  const c = climat(), x = D.heures[ici], cle = [gen, D.date, ici, direct || hm(T), c && c[3]].join('|');
+  if (cle === cleBref) return;
+  cleBref = cle;
+  const auj = D.date === dateLocale(Date.now()), jour = auj ? 'aujourd\'hui' : 'ce jour-là';
+  const bon = prochainBon(ici), att = D.heures.find((h, j) => j > ici && h.eveil && h.q === 'evi');
+  const activ = h => `<span>${ACTIV[h.pl].i} ${ACTIV[h.pl].t}</span>`;
+  const creneau = (h, q, rien) => h ? `<b class="${q}">${hm(h.d)} – ${hm(h.f)}</b>${activ(h)}` : `<span>${rien}</span>`;
+  $('#bref').innerHTML = `<h2>EN BREF</h2>
+    ${c ? `<p class="bJour"><i style="color:${COUL_JOUR[c[1]]}"></i>Journée ${c[3]}</p>` : ''}
+    <dl>
+      ${x ? `<div><dt>${direct ? 'Maintenant' : 'À ' + hm(T)}</dt><dd><b class="${x.q}">${MOT[x.q]}</b>, jusqu'à ${hm(x.f)}${activ(x)}${x.voc ? '<span>Pour du neuf, prévois un suivi.</span>' : ''}</dd></div>` : ''}
+      <div><dt>Prochain bon moment</dt><dd>${creneau(bon, 'fav', `Plus d'heure verte ${jour}`)}</dd></div>
+      <div><dt>Avec attention</dt><dd>${creneau(att, 'evi', `Plus rien à signaler ${jour}`)}</dd></div>
+    </dl>
+    ${c ? '<button class="pilule bPlus">Voir pourquoi ›</button>' : ''}`;
+  const b = $('#bref .bPlus'); if (b) b.onclick = () => annexe('Pratiques').ouvrir('conclusion');
+}
+let ficheOuverte = memoire.lire('fiche', '0') === '1';
+function plierFiche() { ficheOuverte = !ficheOuverte; memoire.ecrire('fiche', ficheOuverte ? '1' : '0'); rafraichir(); const b = $('#fiche .fPlier'); if (b) b.focus({preventScroll: true}); }
 function fiche(i, enCours) {
-  const cle = [D.date, i, enCours, choisi !== null, expert].join('|');
+  const libre = choisi === null && !expert, ouverte = !libre || ficheOuverte;      // une heure cliquée ou le mode expert : toujours dépliée
+  const cle = [D.date, i, enCours, choisi !== null, expert, ouverte].join('|');
   if (cle === derniereFiche) return;
   derniereFiche = cle;
   const box = $('#fiche'), x = D.heures[i];
-  if (!x) { box.innerHTML = '<p class="vide">Aucune heure à cet instant.</p>'; return; }
+  if (!x) { box.classList.remove('plie'); box.innerHTML = '<p class="vide">Aucune heure à cet instant.</p>'; return; }
+  box.classList.toggle('plie', !ouverte);
+  if (!ouverte) {
+    box.innerHTML = '<button class="pilule fPlier" aria-expanded="false">Le détail de cette heure ▾</button>';
+    $('#fiche .fPlier').onclick = plierFiche;
+    return;
+  }
   const d = DIEUX[x.pl], a = ACTIV[x.pl];
   const cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : 'nul';
   const raisons = x.detail.map(([t, v]) => [simple(t, v, x), v]).filter(r => r[0]);
@@ -667,7 +716,9 @@ function fiche(i, enCours) {
     <details class="calcul"${expert ? ' open' : ''}><summary>Voir le calcul (score ${signe(x.tot)})</summary>
       <ul class="detail">${x.detail.map(([t, v]) => `<li><span class="${cls(v)}">${signe(v)}</span><div>${esc(fr(t))}</div></li>`).join('')}</ul>
       <p class="sources">Triplicités selon Dorothée, points selon Lilly, +1 pour la planète participante : choix de l’app.</p></details>
-    ${choisi !== null ? '<button class="pilule retour" id="suivre">↩ Revenir au moment présent</button>' : ''}`;
+    ${choisi !== null ? '<button class="pilule retour" id="suivre">↩ Revenir au moment présent</button>' : ''}
+    ${libre ? '<button class="pilule fPlier" aria-expanded="true">Replier ▴</button>' : ''}`;
+  const pl = $('#fiche .fPlier'); if (pl) pl.onclick = plierFiche;
   const b = $('#suivre'); if (b) b.addEventListener('click', () => { choisi = null; });
 }
 function choisir(i, forcer) { choisi = (choisi === i && !forcer) ? null : i; }
@@ -708,6 +759,7 @@ function rafraichir() {
       maj(vues.cSuite, x.q === 'fav' ? `Profites-en : encore ${mn} min ${sc} s` : n ? `Prochaine heure verte : ${hm(n.d)}` : 'Plus d\'heure verte aujourd\'hui');
     }
   }
+  bref(ici);
   fiche(choisi !== null ? choisi : ici, choisi === null);
 
   /* ciel : le zodiaque tourne pour que le Soleil soit sur l'aiguille */
@@ -894,10 +946,11 @@ function cercle(r, x = 0, y = 0) {      // zone ronde de la roue, convertie en p
   return {left: m.e + (x - r) * k, top: m.f + (y - r) * k, width: 2 * r * k, height: 2 * r * k, right: m.e + (x + r) * k, bottom: m.f + (y + r) * k};
 }
 const ETAPES = [
+  ['#bref', false, 'L\'essentiel', 'Ta journée, le moment présent et la suite : si tu ne lis qu\'une chose, lis cette carte.'],
   [() => cercle(R.coeur), true, 'Le conseil du moment', 'Au centre : l\'heure qu\'il est, et ce que tu peux faire maintenant. « Propice », « Neutre » ou « Avec attention ». La roue propose, tu décides.'],
   [() => cercle(20, ...pt(angleT(T), (R.b0 + R.b1) / 2)), true, 'Le petit Soleil', 'Il fait le tour du cadran en 24 heures. Minuit est en bas, midi est en haut. Là où il se trouve, c\'est maintenant.'],
   [() => cercle(R.h + 16), true, 'Les parts de la journée', 'Chaque part dure environ une heure. Vert : vas-y. Gris : normal. Orange : avance avec attention. Le petit dessin dit à quoi sert ce moment. Clique une part pour en savoir plus.'],
-  ['#fiche', false, 'L\'explication', 'Ici, tout est dit en mots simples : à quoi sert ce moment, et pourquoi il est vert, gris ou orange pour toi.'],
+  ['#fiche', false, 'L\'explication', 'Clique ici, ou sur une part de la roue : tout est dit en mots simples : à quoi sert ce moment, et pourquoi il est vert, gris ou orange pour toi.'],
   ['#frise', false, 'Ta journée en ligne', 'La même chose, à plat, de minuit à minuit. Les cases vertes sont tes bons moments. Le trait blanc, c\'est maintenant.'],
   ['#temps', false, 'Voyage dans la journée', 'Fais glisser ce bouton pour voir une autre heure. Le bouton « En direct », en haut, te ramène à maintenant.'],
   ['#mode', false, 'Pour aller plus loin', 'Le mode Expert ajoute le zodiaque, les planètes et le calcul détaillé. Le bouton « ? » relance ce guide.'],
